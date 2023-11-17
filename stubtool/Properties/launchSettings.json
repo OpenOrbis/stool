@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "stubtool": {
+      "commandName": "Project",
+      "commandLineArgs": "parse-json -q -i \"C:\\Users\\godiwik\\Documents\\_bins\\ps4\\ps4libdoc-9.00\""
+    }
+  }
+}
