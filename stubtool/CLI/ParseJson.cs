@@ -1,4 +1,5 @@
 ﻿using CommandLine;
+using stubtool.Parsing;
 using stubtool.Parsing.LibDoc;
 using stubtool.Stubs;
 using System.Management.Automation;
@@ -194,12 +195,7 @@ namespace stubtool.CLI
                 Console.WriteLine("Finished parsing all json, starting serialization.");
 
             // Write out all of our updated json documents
-            var s_OutputJsonData = JsonSerializer.Serialize(s_SharedObjects, 
-                new JsonSerializerOptions 
-                {  
-                    WriteIndented = true,
-                }
-            );
+            var s_OutputJsonData = JsonSerializer.Serialize(s_SharedObjects, Utils.SerializerOptions);
 
             // Create our output file location
             var s_OutputFilePath = $"orbis-{s_FirmwareVersion}.json";

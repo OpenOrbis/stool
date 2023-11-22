@@ -1,5 +1,7 @@
-﻿using System.Security.Cryptography;
+﻿using stubtool.Parsing;
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace stubtool
@@ -13,6 +15,18 @@ namespace stubtool
         /// The import ID suffix key
         /// </summary>
         private static byte[] c_ImportIdKey = { 0x51, 0x8D, 0x64, 0xA6, 0x35, 0xDE, 0xD8, 0xC1, 0xE6, 0xB0, 0x39, 0xB1, 0xC3, 0xE5, 0x52, 0x30 };
+
+        /// <summary>
+        /// Serialization options for JSON, including custom serializers
+        /// </summary>
+        public static JsonSerializerOptions SerializerOptions => new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            Converters =
+            {
+                new SemanticVersionConverter()
+            }
+        };
 
         /// <summary>
         /// This function will handle everything required to convert a name to a NID
