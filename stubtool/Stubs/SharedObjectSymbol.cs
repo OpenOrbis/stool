@@ -1,10 +1,14 @@
 ﻿using System.Management.Automation;
+using System.Text.Json.Serialization;
 
 namespace stubtool.Stubs
 {
     /// <summary>
     /// Generic representation of an symbol
     /// </summary>
+    [JsonDerivedType(typeof(SharedObjectSymbol), typeDiscriminator: "symbol_base")]
+    [JsonDerivedType(typeof(SharedObjectSymbolData), typeDiscriminator: "symbol_data")]
+    [JsonDerivedType(typeof(SharedObjectSymbolFunction), typeDiscriminator: "symbol_function")]
     internal class SharedObjectSymbol
     {
         /// <summary>

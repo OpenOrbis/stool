@@ -25,7 +25,7 @@ namespace stubtool
             Converters =
             {
                 new SemanticVersionConverter()
-            }
+            },
         };
 
         /// <summary>
