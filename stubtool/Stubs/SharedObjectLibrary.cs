@@ -23,6 +23,16 @@ namespace stubtool.Stubs
         public bool Exported { get; set; } = false;
 
         /// <summary>
+        /// Brief description of this file
+        /// </summary>
+        public string Brief { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Long formed description
+        /// </summary>
+        public string Description { get; set; } = string.Empty;
+
+        /// <summary>
         /// The list of symbols in this library
         /// </summary>
         public List<SharedObjectSymbol> Symbols { get; set; } = new List<SharedObjectSymbol>();
