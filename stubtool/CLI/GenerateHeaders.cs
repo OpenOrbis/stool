@@ -60,7 +60,8 @@ namespace stubtool.CLI
 
             var s_Generator = new DoxygenGenerator(s_SharedObjects, p_Options.Output, p_Options.Quiet);
 
-            Console.WriteLine($"Starting generation of ({s_SharedObjects.Length}) objects.");
+            if (!p_Options.Quiet)
+                Console.WriteLine($"Starting generation of ({s_SharedObjects.Length}) objects.");
 
             // Generate the headers
             if (!s_Generator.Generate())

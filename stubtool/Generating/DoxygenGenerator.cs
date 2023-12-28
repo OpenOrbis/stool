@@ -46,7 +46,10 @@ namespace stubtool.Generating
             {
                 Console.WriteLine("Invalid output path.");
                 return false;
-            }    
+            }
+
+            if (!Directory.Exists(OutputPath))
+                Directory.CreateDirectory(OutputPath);    
 
             if (!Quiet)
                 Console.WriteLine($"Starting generation of documentation for {SharedObjects.Count()} to directory {OutputPath}...");
@@ -207,7 +210,7 @@ namespace stubtool.Generating
                 p_Writer.Write($"{l_Param.ValueType} {l_Param.Name}");
 
                 if (i != p_Function.Arguments.Count - 1)
-                    p_Writer.Write(",");
+                    p_Writer.Write(", ");
             }
 
             p_Writer.WriteLine(");");

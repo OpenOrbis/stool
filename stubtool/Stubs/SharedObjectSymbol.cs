@@ -77,6 +77,7 @@ namespace stubtool.Stubs
     /// <summary>
     /// Generic representation of a function
     /// </summary>
+    [JsonDerivedType(typeof(SharedObjectSymbolFunction), "symbol_function")]
     internal class SharedObjectSymbolFunction : SharedObjectSymbol
     {
         /// <summary>
@@ -98,6 +99,7 @@ namespace stubtool.Stubs
     /// <summary>
     /// Generic representation of data
     /// </summary>
+    [JsonDerivedType(typeof(SharedObjectSymbolData), "symbol_data")]
     internal class SharedObjectSymbolData : SharedObjectSymbol
     {
         /// <summary>
