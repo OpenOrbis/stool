@@ -73,12 +73,20 @@ namespace stubtool.CLI
         {
             if (!Validate(p_Options))
                 return -1;
-            
+
             var s_Parser = new PrototypeParser(p_Options.Prototype);
             if (s_Parser.IsData != p_Options.Data && !s_Parser.IsData == p_Options.Function)
             {
                 Console.WriteLine("Something royally screwed up, parser and flags disagree.");
                 return -2;
+            }
+
+            if (p_Options.Symbol == "|PARSE|")
+            {
+                if (!p_Options.Quiet)
+                    Console.WriteLine($"Parsed name ({s_Parser.Name}).");
+                
+                p_Options.Symbol = s_Parser.Name;
             }
 
             var s_JsonContents = File.ReadAllText(p_Options.Input);
@@ -96,11 +104,17 @@ namespace stubtool.CLI
             }
 
             bool s_HasSymbol = !string.IsNullOrWhiteSpace(p_Options.Symbol);
+            bool s_HasUpdated = false;
 
             foreach (var l_SharedObject in s_SharedObjects)
             {
+                if (s_HasUpdated)
+                    break;
                 foreach (var l_Module in l_SharedObject.Modules)
                 {
+                    if (s_HasUpdated)
+                        break;
+
                     for (var i = 0; i < l_Module.Libraries.Count; ++i)
                     {
                         var l_Library = l_Module.Libraries[i];
@@ -143,6 +157,7 @@ namespace stubtool.CLI
                             };
 
                             l_Library.Symbols[s_SymbolIndex] = s_DataSymbol;
+                            s_HasUpdated = true;
                         }
                         else if (p_Options.Function)
                         {
@@ -167,9 +182,19 @@ namespace stubtool.CLI
                                 });
 
                             l_Library.Symbols[s_SymbolIndex] = s_FunctionSymbol;
+                            s_HasUpdated = true;
                         }
+
+                        if (s_HasUpdated)
+                            break;
                     }
                 }
+            }
+
+            if (!s_HasUpdated)
+            {
+                Console.WriteLine($"could not find or update symbol ({p_Options.Id}) ({p_Options.Symbol}).");
+                return -5;
             }
 
             // Write out all of our updated json documents

@@ -74,10 +74,20 @@ namespace stubtool.Parsing
             Name = s_Match.Groups[3].Value;
 
             var s_Args = s_Match.Groups[4].Value.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
-            foreach (var arg in s_Args)
+            for (var l_ArgIndex = 0; l_ArgIndex < s_Args.Length; ++l_ArgIndex)
             {
-                var s_Parts = arg.Trim().Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                if (s_Parts.Length >= 2) // Assuming each argument is in 'type name' format
+                var l_Arg = s_Args[l_ArgIndex];
+
+                var s_Parts = l_Arg.Trim().Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                if (s_Parts.Length == 1)
+                {
+                    Arguments.Add(new PrototypeArg
+                    {
+                        Type = s_Parts[0],
+                        Name = s_Parts[0] == "void" ? string.Empty : $"arg{l_ArgIndex}"
+                    });
+                } 
+                else if (s_Parts.Length >= 2) // Assuming each argument is in 'type name' format
                 {
                     // Arguments.Add(new PrototypeArg { Type = s_Parts[0], Name = s_Parts[1] });
                     Arguments.Add(new PrototypeArg
