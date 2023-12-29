@@ -5,7 +5,7 @@ using stubtool.Stubs;
 
 namespace stubtool.CLI
 {
-    [Verb("gen-headers", HelpText = "Generates headers from json.")]
+    [Verb("generate-headers", HelpText = "Generates headers from json.")]
     internal class GenHeadersOptions : CommonOptions
     {
         /// <summary>

@@ -10,9 +10,9 @@ namespace stubtool.CLI
     /// <summary>
     /// These are the options that can be used to parse ps4libdoc
     /// </summary>
-    [Verb("parse-json", HelpText = "Parses ps4libdoc documentation")]
+    [Verb("parse-libdoc", HelpText = "Parses ps4libdoc documentation")]
 
-    internal class ParseJsonOptions : CommonOptions
+    internal class ParseLibdocOptions : CommonOptions
     {
         /// <summary>
         /// Input folder directory to parse .json files from
@@ -31,14 +31,14 @@ namespace stubtool.CLI
     /// <summary>
     /// The class that holds functionality for parsing a single ps4libdoc firmware set
     /// </summary>
-    internal static class ParseJsonCLI
+    internal static class ParseLibdocCLI
     {
         /// <summary>
         /// This function runs the implementation for parse-json
         /// </summary>
         /// <param name="p_Options">User configurable options</param>
         /// <returns>0 on success, negative number on error</returns>
-        public static int Run(ParseJsonOptions p_Options)
+        public static int Run(ParseLibdocOptions p_Options)
         {
             // Validate that we have a input path
             if (string.IsNullOrWhiteSpace(p_Options.Input))

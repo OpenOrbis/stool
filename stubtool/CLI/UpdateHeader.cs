@@ -27,7 +27,7 @@ namespace stubtool.CLI
         /// <summary>
         /// The symbol name
         /// </summary>
-        [Option('s', "symbol", HelpText = "Symbol name to search for (if id is not specified).")]
+        [Option('s', "symbol", HelpText = "Symbol name to search for (if id is not specified) (\"|PARSE|\" will pull the symbol name from prototype).")]
         public string Symbol { get; set; } = string.Empty;
 
         /// <summary>
