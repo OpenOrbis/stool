@@ -79,5 +79,21 @@ namespace stubtool
             // Check to see if it's a proper match
             return s_Regex.IsMatch(p_Version);
         }
+
+        public static string ReadNullTerminatedString(this BinaryReader p_Reader)
+        {
+            var s_String = string.Empty;
+            char x = '\0';
+
+            while ((x = p_Reader.ReadChar()) != '\0')
+                s_String += x;
+            
+            return s_String;
+        }
+
+        public static long Seek(this BinaryReader p_Reader, long p_Offset, SeekOrigin p_Origin)
+        {
+            return p_Reader.BaseStream.Seek(p_Offset, p_Origin);
+        }
     }
 }

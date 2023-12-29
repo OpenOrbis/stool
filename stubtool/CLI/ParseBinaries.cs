@@ -26,7 +26,7 @@ namespace stubtool.CLI
             var s_AllFilesList = Directory.GetFiles(p_Options.InputDirectory, "*.*", SearchOption.AllDirectories).ToList();
             var s_FilesList = s_AllFilesList.Where(p_FilePath => p_FilePath.ToLower().EndsWith(".sdll") || p_FilePath.ToLower().EndsWith(".dll") || p_FilePath.ToLower().EndsWith(".sprx") || p_FilePath.ToLower().EndsWith(".prx"));
 
-            var s_Parser = new ElfParser(s_FilesList.First());
+            var s_Parser = new ElfParser(s_FilesList.First(p_FilePath => p_FilePath.Contains("libSceBgft")));
             return 0;
         }
     }
