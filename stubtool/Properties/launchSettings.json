@@ -2,7 +2,7 @@
   "profiles": {
     "stubtool": {
       "commandName": "Project",
-      "commandLineArgs": "update-json -q -i \"C:\\Users\\godiwik\\source\\repos\\stubtool\\stubtool\\bin\\Debug\\net8.0\\orbis-0.0.0.json\" -c \"C:\\Users\\godiwik\\source\\repos\\stubtool\\stubtool\\bin\\Debug\\net8.0\\orbis-0.0.0.json\" -p -o \"C:\\Users\\godiwik\\source\\repos\\stubtool\\stubtool\\bin\\Debug\\net8.0\\orbis-0.0.0-combined.json\""
+      "commandLineArgs": "parse-binaries -i \"C:\\Users\\godiwik\\Documents\\_shared\\system-672\""
     }
   }
 }

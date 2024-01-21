@@ -5,95 +5,6 @@ using stubtool.Parsing.Elf;
 
 namespace stubtool.Parsing
 {
-    internal class SceProcParam
-    {
-        /// <summary>
-        /// Size of segment
-        /// </summary>
-        public ulong Size { get; set; }
-
-        /// <summary>
-        /// Always 'ORBI'
-        /// </summary>
-        public uint Magic { get; set; }
-
-        public uint EntryCount { get; set; }
-        public uint SdkVersion { get; set; }
-        public byte[] Unknown { get; set; } = new byte[36];
-        public List<object> Entries { get; set; } = new List<object>();
-
-        public SceProcParam(BinaryReader p_Reader)
-        {
-            Size = p_Reader.ReadUInt64();
-            Magic = p_Reader.ReadUInt32();
-            EntryCount = p_Reader.ReadUInt32();
-            SdkVersion = p_Reader.ReadUInt32();
-            Unknown = p_Reader.ReadBytes(36);
-
-        }
-    }
-
-    internal class Elf64_Dyn
-    {
-        public long Tag { get; set; }
-        public ulong ValPtr { get; set; }
-
-        public const int c_Elf64_DynSize = 16;
-
-        public Elf64_Dyn(BinaryReader p_Reader)
-        {
-            Tag = p_Reader.ReadInt64();
-            ValPtr = p_Reader.ReadUInt64();
-        }
-    }
-
-    internal class Elf64_Sym
-    {
-        /// <summary>
-        /// String table index of name.
-        /// </summary>
-        public uint Name { get; set; }
-
-        public string NameString { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Type and binding information.
-        /// </summary>
-        public byte Info { get; set; }
-
-        /// <summary>
-        /// Reserved (not used).
-        /// </summary>
-        public byte Other { get; set; }
-
-        /// <summary>
-        /// Section index of symbol.
-        /// </summary>
-        public ushort SectionIndex { get; set; }
-
-        /// <summary>
-        /// Symbol value.
-        /// </summary>
-        public ulong Value { get; set; }
-
-        /// <summary>
-        /// Size of associated object.
-        /// </summary>
-        public ulong Size { get; set; }
-
-        public const int c_Elf64_SymSize = 24;
-
-        public Elf64_Sym(BinaryReader p_Reader)
-        {
-            Name = p_Reader.ReadUInt32();
-            Info = p_Reader.ReadByte();
-            Other = p_Reader.ReadByte();
-            SectionIndex = p_Reader.ReadUInt16();
-            Value = p_Reader.ReadUInt64();
-            Size = p_Reader.ReadUInt64();
-        }
-    }
-
     internal class ElfParser
     {
         public IELF? Elf { get; set; } = null;
@@ -107,24 +18,45 @@ namespace stubtool.Parsing
         public const ushort c_ET_SCE_EXEC_ASLR = 0xFE10;
         public const ushort c_ET_SCE_DYNAMIC = 0xFE18;
         public const ushort c_ET_SCE_EXEC = 0xFE00;
+        public const string c_EncodeSet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-";
+
 
 
         protected byte[] m_StringTableData;
         protected byte[] m_DynlibData;
         protected byte[] m_SymTableData;
 
-        public ElfParser(string p_ElfFile)
-        {
-            Elf = ELFReader.Load(p_ElfFile);
+        protected Dictionary<string, string> m_KnownNids = new Dictionary<string, string>();
 
+        /// <summary>
+        /// Parser for orbis elfs, this wraps some additional functionality over the regular elf parser
+        /// </summary>
+        /// <param name="p_ElfPath">File path of the elf or prx in decrypted format</param>
+        /// <param name="p_NidMapPath">File path of the nid map</param>
+        public ElfParser(string p_ElfPath, string p_NidMapPath = "")
+        {
+            // Attempt to read the nid map
+            if (!ParseNidMap(p_NidMapPath))
+                Console.WriteLine("WARN: Proceeding without library map.");
+
+            // Read the elf
+            Elf = ELFReader.Load(p_ElfPath);
+
+            // Check to see if the elf is valid
             if (!IsValid())
                 return;
-            
-            Reader = new BinaryReader(new FileStream(p_ElfFile, FileMode.Open, FileAccess.Read));
 
+            // Open up a new binary reader to the raw elf path
+            Reader = new BinaryReader(new FileStream(p_ElfPath, FileMode.Open, FileAccess.Read));
+
+            // Parse the elf
             Parse();
         }
 
+        /// <summary>
+        /// Check to see if this a valid orbis elf or library
+        /// </summary>
+        /// <returns></returns>
         bool IsValid()
         {
             if (Elf is null)
@@ -137,11 +69,11 @@ namespace stubtool.Parsing
             // OrbisOS uses LE
             if (Elf?.Endianess != ELFSharp.Endianess.LittleEndian)
                 return false;
-            
+
             // Check for x86_64
             if (Elf?.Machine != Machine.AMD64)
                 return false;
-            
+
 
             if (Elf?.Type != (FileType)c_ET_SCE_EXEC_ASLR &&
                 Elf.Type != (FileType)c_ET_SCE_DYNAMIC)
@@ -150,6 +82,47 @@ namespace stubtool.Parsing
             return true;
         }
 
+        /// <summary>
+        /// This function will import a nid map which is a text file in the format of
+        /// NID NAME
+        /// one per line
+        /// </summary>
+        /// <param name="p_NidMapPath">The file path of the nid map</param>
+        /// <returns>True on success, false otherwise</returns>
+        private bool ParseNidMap(string p_NidMapPath)
+        {
+            // Check to make sure our path is valid
+            if (string.IsNullOrWhiteSpace(p_NidMapPath))
+                return false;
+
+            // Check to see if the file exists
+            if (!File.Exists(p_NidMapPath))
+                return false;
+
+            // Read all of the entries as single lines
+            var s_AllEntries = File.ReadAllLines(p_NidMapPath);
+
+            // Iterate all of the lines we have read
+            foreach (var s_Entry in s_AllEntries)
+            {
+                // Split the entires
+                var s_Parts = s_Entry.Split(' ');
+
+                // Validate that we have enough parts
+                if (s_Parts.Length < 2)
+                    continue;
+
+                // Add to our list of known nids, <nid>, <name>
+                m_KnownNids.Add(s_Parts[0], s_Parts[1]);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Parses the dynamic segment for all required information
+        /// </summary>
+        /// <param name="p_Dynamic">Dynamic segment</param>
         private void ParseDynamic(ISegment p_Dynamic)
         {
             ulong s_StringTableOffset = 0;
@@ -168,39 +141,39 @@ namespace stubtool.Parsing
                 {
                     if (s_DynamicReader.BaseStream.Position + Elf64_Dyn.c_Elf64_DynSize >= s_DynamicReader.BaseStream.Length)
                         break;
-                    
+
                     var l_Dyn = new Elf64_Dyn(s_DynamicReader);
                     var l_Tag = (DynamicType)l_Dyn.Tag;
                     switch (l_Tag)
                     {
-                    case 0: // DT_NULL
-                        break;
-                    case DynamicType.DT_SCE_IMPORT_LIB:
-                        break;
-                    case DynamicType.DT_SCE_IMPORT_LIB_ATTR:
-                        break;
-                    case DynamicType.DT_SCE_STRTAB:
-                        s_StringTableOffset = l_Dyn.ValPtr;
-                        break;
-                    case DynamicType.DT_SCE_STRSZ:
-                        s_StringTableSize = l_Dyn.ValPtr;
-                        break;
-                    case DynamicType.DT_SCE_SYMTAB:
-                        s_SymTableOffset = l_Dyn.ValPtr;
-                        break;
-                    case DynamicType.DT_SCE_SYMTABSZ:
-                        s_SymTableSize = l_Dyn.ValPtr;
-                        break;
-                    case DynamicType.DT_SCE_FILENAME:
-                        s_FileNameOffset = l_Dyn.ValPtr;
-                        break;
-                    case DynamicType.DT_SCE_MODULE_INFO:
-                        s_ProjectNameOffset = l_Dyn.ValPtr;
-                        break;
-                    default:
-                        continue;
+                        case 0: // DT_NULL
+                            break;
+                        case DynamicType.DT_SCE_IMPORT_LIB:
+                            break;
+                        case DynamicType.DT_SCE_IMPORT_LIB_ATTR:
+                            break;
+                        case DynamicType.DT_SCE_STRTAB:
+                            s_StringTableOffset = l_Dyn.ValPtr;
+                            break;
+                        case DynamicType.DT_SCE_STRSZ:
+                            s_StringTableSize = l_Dyn.ValPtr;
+                            break;
+                        case DynamicType.DT_SCE_SYMTAB:
+                            s_SymTableOffset = l_Dyn.ValPtr;
+                            break;
+                        case DynamicType.DT_SCE_SYMTABSZ:
+                            s_SymTableSize = l_Dyn.ValPtr;
+                            break;
+                        case DynamicType.DT_SCE_FILENAME:
+                            s_FileNameOffset = l_Dyn.ValPtr;
+                            break;
+                        case DynamicType.DT_SCE_MODULE_INFO:
+                            s_ProjectNameOffset = l_Dyn.ValPtr;
+                            break;
+                        default:
+                            continue;
                     }
-                } while(true);
+                } while (true);
             }
 
             using var s_DynlibReader = new BinaryReader(new MemoryStream(m_DynlibData));
@@ -216,7 +189,7 @@ namespace stubtool.Parsing
 
             using var s_StringTableReader = new BinaryReader(new MemoryStream(m_StringTableData));
 
-            
+
             var s_Symbols = new List<Elf64_Sym>();
             if (s_SymTableOffset != 0 && s_SymTableSize != 0)
             {
@@ -243,34 +216,156 @@ namespace stubtool.Parsing
         private void ParseDynlib(ISegment p_Segment)
         {
             m_DynlibData = p_Segment.GetFileContents();
+
+            // Open a new reader to our dynlib data
+            using var s_Reader = new BinaryReader(new MemoryStream(m_DynlibData));
+
+            // Check to see if we have enough to read the fingerprint
+            if (s_Reader.BaseStream.Length < 24)
+            {
+                Console.WriteLine("Could not read dynlib data, no fingerprint exists.");
+                return;
+            }
+
+            // Read out the fingerprint
+            var s_Fingerprint = s_Reader.ReadBytes(24);
+
+            // Read the first null module entry
+            s_Reader.ReadByte();
+
+            var s_List = new List<string>();
+            var s_List2 = new List<string>();
+            for (; ; )
+            {
+                var s_Name = s_Reader.ReadNullTerminatedString();
+                if (string.IsNullOrWhiteSpace(s_Name))
+                    break;
+
+                s_List.Add(s_Name);
+
+                if (s_Name.Contains('#'))
+                {
+                    // Add for tracking later, TODO: Remove
+                    s_List2.Add(s_Name);
+
+                    // Split all of the parts of the name
+                    var s_Parts = s_Name.Split('#', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+                    // Validate that we have at least 3 parts, the nid, module id, library id
+                    if (s_Parts.Length < 3)
+                    {
+                        Console.WriteLine($"Could not parse {s_Name}.");
+                        continue;
+                    }
+
+                    // Get the NID
+                    var s_Nid = s_Parts[0];
+
+                    // Attempt to get the matching name if it's already known
+                    m_KnownNids.TryGetValue(s_Nid, out string? s_NidName);
+
+                    // Get the module id
+                    var s_ModuleId = c_EncodeSet.IndexOf(s_Parts[1]);
+
+                    // Get the library id
+                    var s_LibraryId = c_EncodeSet.IndexOf(s_Parts[2]);
+
+                    // Hold our demangled name if known
+                    var s_DemangledName = string.Empty;
+
+                    if (!string.IsNullOrWhiteSpace(s_NidName))
+                        s_DemangledName = CxxDemangler.CxxDemangler.Demangle(s_NidName);
+
+
+                    Console.WriteLine($"Module: {s_ModuleId}, Library: {s_LibraryId}, Nid: {s_Nid}, Demangled: {s_DemangledName}");
+                }
+            }
+
         }
 
         private void Parse()
         {
             if (Elf is null)
                 return;
-            
-            
-            var s_ProcParam = Elf.Segments.FirstOrDefault(p_Segment => p_Segment.Type == (SegmentType)ProgramType.PT_SCE_PROCPARAM);
-            //var s_ProcParamData = s_ProcParam.GetFileContents();
 
-            var s_ModuleParam = Elf.Segments.FirstOrDefault(p_Segment => p_Segment.Type == (SegmentType)ProgramType.PT_SCE_MODULE_PARAM );
-            var s_ProcParamData = s_ModuleParam.GetFileContents();
+
+            // Hold our param data
+            byte[] s_ParamData;
+
+            // Attempt to get the sceprocparam
+            ISegment? s_Params = Elf.Segments.FirstOrDefault(p_Segment => p_Segment.Type == (SegmentType)ProgramType.PT_SCE_PROCPARAM);
+
+            // If this isn't a proc, but a prx try and get the module params
+            if (s_Params == null)
+                s_Params = Elf.Segments.FirstOrDefault(p_Segment => p_Segment.Type == (SegmentType)ProgramType.PT_SCE_MODULE_PARAM);
+
+            // Check to see if we have *any* params
+            if (s_Params == null)
+            {
+                Console.WriteLine("Could not find proc or module params.");
+                return;
+            }
+
+            // Get the data of the params
+            s_ParamData = s_Params.GetFileContents();
+
+            // Get the read only relocations
             var s_Relro = Elf.Segments.FirstOrDefault(p_Segment => p_Segment.Type == (SegmentType)ProgramType.PT_SCE_RELRO);
+
+            // Get the dynamic segment
             var s_Dynamic = Elf.Segments.FirstOrDefault(p_Segment => p_Segment.Type == SegmentType.Dynamic);
             if (s_Dynamic is null)
                 return;
+
+            // Get the dynlib segment
             var s_Dynlib = Elf.Segments.FirstOrDefault(p_Segment => p_Segment.Type == (SegmentType)ProgramType.PT_SCE_DYNLIBDATA);
             if (s_Dynlib is null)
                 return;
-            
+
+            // TODO: This should probably be done in reverse order.
+            // Reason being, looking at SocraticBliss loader
+            // It seems to parse out the dynamic, and... welll...
+
+            /*
+             *         elif self.TAG in [Dynamic.DT_SCE_NEEDED_MODULE, Dynamic.DT_SCE_IMPORT_LIB,
+                          Dynamic.DT_SCE_IMPORT_LIB_ATTR, Dynamic.DT_SCE_EXPORT_LIB,
+                          Dynamic.DT_SCE_EXPORT_LIB_ATTR, Dynamic.DT_SCE_MODULE_INFO,
+                          Dynamic.DT_SCE_MODULE_ATTR, Dynamic.DT_SCE_FINGERPRINT,
+                          Dynamic.DT_SCE_ORIGINAL_FILENAME]:
+            self.ID             = self.VALUE >> 48
+            self.VERSION_MINOR  = (self.VALUE >> 40) & 0xF
+            self.VERSION_MAJOR  = (self.VALUE >> 32) & 0xF
+            self.INDEX          = self.VALUE & 0xFFF
+
+            if self.TAG in [Dynamic.DT_SCE_NEEDED_MODULE, Dynamic.DT_SCE_MODULE_INFO]:
+                modules[self.INDEX] = 0
+                return '%s | MID:%#x Version:%i.%i | %#x' % \
+                       (self.tag(), self.ID, self.VERSION_MAJOR, self.VERSION_MINOR, self.INDEX)
+            elif self.TAG in [Dynamic.DT_SCE_IMPORT_LIB, Dynamic.DT_SCE_EXPORT_LIB]:
+                libraries[self.INDEX] = self.ID
+                return '%s | LID:%#x Version:%i | %#x' % \
+                       (self.tag(), self.ID, self.VERSION_MAJOR, self.INDEX)
+            elif self.TAG == Dynamic.DT_SCE_MODULE_ATTR:
+                return '%s | %s' % (self.tag(), self.mod_attribute())
+            elif self.TAG in [Dynamic.DT_SCE_IMPORT_LIB_ATTR, Dynamic.DT_SCE_EXPORT_LIB_ATTR]:
+                return '%s | LID:%#x Attributes:%s' % \
+                       (self.tag(), self.ID, self.lib_attribute())
+            elif self.TAG == Dynamic.DT_SCE_FINGERPRINT:
+                Dynamic.FINGERPRINT = self.VALUE
+            elif self.TAG == Dynamic.DT_SCE_ORIGINAL_FILENAME:
+                stubs[self.INDEX] = 0
+
+            */
+
+            // Parse all of the dynlib
             ParseDynlib(s_Dynlib);
 
+            // Parse the dynamics
             ParseDynamic(s_Dynamic);
 
-            
 
-            
+
+
         }
     }
 }
