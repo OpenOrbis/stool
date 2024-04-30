@@ -135,6 +135,15 @@ namespace stubtool.Parsing
 
             ulong s_ProjectNameOffset = 0;
 
+            // id, (major, minor, index (offset in the dynlib data after fingerprint))
+            var s_ImportLibraries = new Dictionary<int, (int, int, int)>();
+            var s_ImportLibraryAttributes = new Dictionary<int, (int, int, int)>();
+            var s_NeededModules = new Dictionary<int, (int, int, int)>();
+            var s_ExportLibraries = new Dictionary<int, (int, int, int)>();
+            var s_ModuleAttributes = new Dictionary<int, (int, int, int)>();
+            var s_Fingerprint = new Dictionary<int, (int, int, int)>();
+            var s_FileName = new Dictionary<int, (int, int, int)>();
+
             using (var s_DynamicReader = new BinaryReader(new MemoryStream(p_Dynamic.GetFileContents())))
             {
                 do
@@ -149,8 +158,22 @@ namespace stubtool.Parsing
                         case 0: // DT_NULL
                             break;
                         case DynamicType.DT_SCE_IMPORT_LIB:
+                            s_ImportLibraries.Add(
+                                (int)(l_Dyn.ValPtr >> 48), 
+                                (
+                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
+                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
+                                    (int)(l_Dyn.ValPtr & 0xFFF)
+                                ));
                             break;
                         case DynamicType.DT_SCE_IMPORT_LIB_ATTR:
+                            s_ImportLibraryAttributes.Add(
+                                (int)(l_Dyn.ValPtr >> 48), 
+                                (
+                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
+                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
+                                    (int)(l_Dyn.ValPtr & 0xFFF)
+                                ));
                             break;
                         case DynamicType.DT_SCE_STRTAB:
                             s_StringTableOffset = l_Dyn.ValPtr;
@@ -166,15 +189,93 @@ namespace stubtool.Parsing
                             break;
                         case DynamicType.DT_SCE_FILENAME:
                             s_FileNameOffset = l_Dyn.ValPtr;
+                            s_FileName.Add(
+                                (int)(l_Dyn.ValPtr >> 48), 
+                                (
+                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
+                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
+                                    (int)(l_Dyn.ValPtr & 0xFFF)
+                                ));
                             break;
                         case DynamicType.DT_SCE_MODULE_INFO:
                             s_ProjectNameOffset = l_Dyn.ValPtr;
+                            break;
+
+                        case DynamicType.DT_SCE_NEEDED_MODULE:
+                            s_NeededModules.Add(
+                                (int)(l_Dyn.ValPtr >> 48), 
+                                (
+                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
+                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
+                                    (int)(l_Dyn.ValPtr & 0xFFF)
+                                ));
+                            break;
+                        case DynamicType.DT_SCE_EXPORT_LIB:
+                            s_ExportLibraries.Add(
+                                (int)(l_Dyn.ValPtr >> 48), 
+                                (
+                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
+                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
+                                    (int)(l_Dyn.ValPtr & 0xFFF)
+                                ));
+                            break;
+                        case DynamicType.DT_SCE_MODULE_ATTR:
+                            s_ModuleAttributes.Add(
+                                (int)(l_Dyn.ValPtr >> 48), 
+                                (
+                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
+                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
+                                    (int)(l_Dyn.ValPtr & 0xFFF)
+                                ));
+                            break;
+                        case DynamicType.DT_SCE_FINGERPRINT:
+                            s_Fingerprint.Add(
+                                (int)(l_Dyn.ValPtr >> 48), 
+                                (
+                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
+                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
+                                    (int)(l_Dyn.ValPtr & 0xFFF)
+                                ));
                             break;
                         default:
                             continue;
                     }
                 } while (true);
             }
+
+                        /*
+             *         elif self.TAG in [Dynamic.DT_SCE_NEEDED_MODULE, Dynamic.DT_SCE_IMPORT_LIB,
+                          Dynamic.DT_SCE_IMPORT_LIB_ATTR, Dynamic.DT_SCE_EXPORT_LIB,
+                          Dynamic.DT_SCE_EXPORT_LIB_ATTR, Dynamic.DT_SCE_MODULE_INFO,
+                          Dynamic.DT_SCE_MODULE_ATTR, Dynamic.DT_SCE_FINGERPRINT,
+                          Dynamic.DT_SCE_ORIGINAL_FILENAME]:
+            self.ID             = self.VALUE >> 48
+            self.VERSION_MINOR  = (self.VALUE >> 40) & 0xF
+            self.VERSION_MAJOR  = (self.VALUE >> 32) & 0xF
+            self.INDEX          = self.VALUE & 0xFFF
+
+            if self.TAG in [Dynamic.DT_SCE_NEEDED_MODULE, Dynamic.DT_SCE_MODULE_INFO]:
+                modules[self.INDEX] = 0
+                return '%s | MID:%#x Version:%i.%i | %#x' % \
+                       (self.tag(), self.ID, self.VERSION_MAJOR, self.VERSION_MINOR, self.INDEX)
+            elif self.TAG in [Dynamic.DT_SCE_IMPORT_LIB, Dynamic.DT_SCE_EXPORT_LIB]:
+                libraries[self.INDEX] = self.ID
+                return '%s | LID:%#x Version:%i | %#x' % \
+                       (self.tag(), self.ID, self.VERSION_MAJOR, self.INDEX)
+            elif self.TAG == Dynamic.DT_SCE_MODULE_ATTR:
+                return '%s | %s' % (self.tag(), self.mod_attribute())
+            elif self.TAG in [Dynamic.DT_SCE_IMPORT_LIB_ATTR, Dynamic.DT_SCE_EXPORT_LIB_ATTR]:
+                return '%s | LID:%#x Attributes:%s' % \
+                       (self.tag(), self.ID, self.lib_attribute())
+            elif self.TAG == Dynamic.DT_SCE_FINGERPRINT:
+                Dynamic.FINGERPRINT = self.VALUE
+            elif self.TAG == Dynamic.DT_SCE_ORIGINAL_FILENAME:
+                stubs[self.INDEX] = 0
+
+            */
+
+            //File.WriteAllBytes("dynlib_data.bin", m_DynlibData);
+            //File.WriteAllBytes("string_table.bin", m_StringTableData);
 
             using var s_DynlibReader = new BinaryReader(new MemoryStream(m_DynlibData));
             Fingerprint = s_DynlibReader.ReadBytes(0x18);
@@ -356,12 +457,15 @@ namespace stubtool.Parsing
                 stubs[self.INDEX] = 0
 
             */
-
             // Parse all of the dynlib
             ParseDynlib(s_Dynlib);
 
             // Parse the dynamics
             ParseDynamic(s_Dynamic);
+
+            
+
+
 
 
 
