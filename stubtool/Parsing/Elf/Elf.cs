@@ -21,6 +21,7 @@ namespace stubtool.Parsing
 
         public string ModuleName { get; protected set; } = string.Empty;
 
+        public List<Elf64_Sym> Symbols { get; protected set; } = new List<Elf64_Sym>();
         /// <summary>
         /// Exported Libraries
         /// </summary>
@@ -504,8 +505,6 @@ namespace stubtool.Parsing
 
             using var s_StringTableReader = new BinaryReader(new MemoryStream(m_StringTableData));
 
-
-            var s_Symbols = new List<Elf64_Sym>();
             if (s_SymTableOffset != 0 && s_SymTableSize != 0)
             {
                 s_DynlibReader.Seek((long)s_SymTableOffset, SeekOrigin.Begin);
@@ -522,10 +521,12 @@ namespace stubtool.Parsing
                         s_StringTableReader.Seek(l_Symbol.Name, SeekOrigin.Begin);
                         l_Symbol.NameString = s_StringTableReader.ReadNullTerminatedString();
 
-                        s_Symbols.Add(l_Symbol);
+                        Symbols.Add(l_Symbol);
                     }
                 }
             }
+
+            
         }
 
         private void ParseDynlib(ISegment p_Segment)
