@@ -24,6 +24,7 @@ return s_Parser.ParseArguments<EncodeOptions, ParseLibdocOptions, UpdateJsonOpti
     (GenHeadersOptions p_Opts) => GenHeadersCLI.Run(p_Opts),
     (UpdateHeaderOptions p_Opts) => UpdateHeaderCLI.Run(p_Opts),
     (ParseBinariesOptions p_Opts) => ParseBinariesCLI.Run(p_Opts),
+    (GenStubsOptions p_Opts) => GenStubsCLI.Run(p_Opts),
     err => -1
     );
 
