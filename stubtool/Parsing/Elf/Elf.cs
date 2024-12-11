@@ -122,9 +122,9 @@ namespace stubtool.Parsing
             if (Elf?.Machine != Machine.AMD64)
                 return false;
 
-
+            // Check for the file type EXEC_ASLR or SCE_DYNAMIC
             if (Elf?.Type != (FileType)c_ET_SCE_EXEC_ASLR &&
-                Elf.Type != (FileType)c_ET_SCE_DYNAMIC)
+                Elf?.Type != (FileType)c_ET_SCE_DYNAMIC)
                 return false;
 
             return true;
@@ -167,6 +167,11 @@ namespace stubtool.Parsing
             return true;
         }
 
+        /// <summary>
+        /// Helper function for parsing a dynamic value to DynlibIndex
+        /// </summary>
+        /// <param name="p_ValuePtr">dynamic value</param>
+        /// <returns>DynlibIndex</returns>
         private DynlibIndex ParseValue(ulong p_ValuePtr)
         {
             return new DynlibIndex
@@ -199,13 +204,20 @@ namespace stubtool.Parsing
 
             using (var s_DynamicReader = new BinaryReader(new MemoryStream(p_Dynamic.GetFileContents())))
             {
+                // Iterate over all of the dynamic segment data
                 do
                 {
+                    // Bounds check to ensure that we are still within the dynamic segment data
                     if (s_DynamicReader.BaseStream.Position + Elf64_Dyn.c_Elf64_DynSize >= s_DynamicReader.BaseStream.Length)
                         break;
 
+                    // Read the Elf64_Dyn entry
                     var l_Dyn = new Elf64_Dyn(s_DynamicReader);
+
+                    // Get the Elf64_Dyn tag
                     var l_Tag = (DynamicType)l_Dyn.Tag;
+
+                    // Depending on the tag, we will have different outcomes
                     switch (l_Tag)
                     {
                         case 0: // DT_NULL
@@ -311,6 +323,7 @@ namespace stubtool.Parsing
             // Validate and parse exports
             foreach (var l_ExportLibrary in DynlibExportLibraries)
             {
+                // Get the export library offset
                 var s_Offset = l_ExportLibrary.Offset;
 
                 if (s_Offset >= m_DynlibData.Length)
@@ -335,6 +348,7 @@ namespace stubtool.Parsing
                 ExportLibraries.Add(s_ExportLibrary);
             }
 
+            // Read the export library attributes
             foreach (var l_ExportLibraryAttribute in DynlibExportLibraryAttributes)
             {
                 var s_Id = l_ExportLibraryAttribute.Id;
@@ -348,6 +362,7 @@ namespace stubtool.Parsing
                 s_Found.Attribute = (SceLibraryAttribute)s_Value;
             }
 
+            // Read the import libraries
             foreach (var l_ImportLibrary in DynlibImportLibraries)
             {
                 var s_Offset = l_ImportLibrary.Offset;
@@ -374,6 +389,7 @@ namespace stubtool.Parsing
                 ImportLibraries.Add(s_ImportLibrary);
             }
 
+            // Read the import library attributes
             foreach (var l_ImportLibraryAttribute in DynlibImportLibraryAttributes)
             {
                 var s_Id = l_ImportLibraryAttribute.Id;
@@ -387,6 +403,7 @@ namespace stubtool.Parsing
                 s_Found.Attribute = (SceLibraryAttribute)s_Value;
             }
 
+            // Read the module information
             foreach (var l_ModuleInfo in DynlibModuleInfo)
             {
                 var s_Offset = l_ModuleInfo.Offset;
@@ -403,6 +420,7 @@ namespace stubtool.Parsing
                 ModuleName = s_Name;
             }
 
+            // Read the required needed modules
             foreach (var l_NeededModule in DynlibNeededModules)
             {
                 var s_Id = l_NeededModule.Id;
@@ -424,7 +442,6 @@ namespace stubtool.Parsing
                 s_Import.Needed = true;
             }
 
-
             // Parse out the string table
             if (s_StringTableOffset != 0 && s_StringTableSize != 0)
             {
@@ -435,54 +452,79 @@ namespace stubtool.Parsing
 
             using var s_StringTableReader = new BinaryReader(new MemoryStream(m_StringTableData));
 
+            // Parse out the symbol tables
             if (s_SymTableOffset != 0 && s_SymTableSize != 0)
             {
                 s_DynlibReader.Seek((long)s_SymTableOffset, SeekOrigin.Begin);
                 m_SymTableData = s_DynlibReader.ReadBytes((int)s_SymTableSize);
 
+                // Iterate over all of the Elf64_Sym(bols)
                 var s_SymbolCount = s_SymTableSize / Elf64_Sym.c_Elf64_SymSize;
 
+                // Create a new symbol table reader
                 using (var s_SymTabReader = new BinaryReader(new MemoryStream(m_SymTableData)))
                 {
+                    // Iterate over all of the symbols
                     for (ulong l_SymbolIndex = 0; l_SymbolIndex < s_SymbolCount; ++l_SymbolIndex)
                     {
+                        // Create a new symbol
                         var l_Symbol = new Elf64_Sym(s_SymTabReader);
 
+                        // Read out the import id
                         s_StringTableReader.Seek(l_Symbol.NidIndex, SeekOrigin.Begin);
                         l_Symbol.NidString = s_StringTableReader.ReadNullTerminatedString();
+
+                        // See if we have a human readable name from nid
                         l_Symbol.NameString = GetNameFromNid(l_Symbol.NidString);
                         
-
+                        // Add the symbol to our list
                         Symbols.Add(l_Symbol);
                     }
                 }
-            }
-
-            
+            } 
         }
 
+        /// <summary>
+        /// Helper function to go from nid -> name
+        /// 
+        /// If it has the module/index attached (the #A#B etc) stuff afterwards, it gets stripped
+        /// </summary>
+        /// <param name="p_Nid">Import ID</param>
+        /// <returns>Name on success, empty string otherwise</returns>
         private string GetNameFromNid(string p_Nid)
         {
+            // Check to see if this import id has the module attached
             var s_Index = p_Nid.IndexOf('#');
+
+            // If we do have it, strip it
             if (s_Index != -1)
                 p_Nid = p_Nid.Substring(0, s_Index);
 
+            // Attempt to get the human readable name from our list
             if (!m_KnownNids.TryGetValue(p_Nid, out string? s_Name))
                 return string.Empty;
 
             return s_Name ?? string.Empty;
         }
 
+        /// <summary>
+        /// Reads the dynlib data
+        /// </summary>
+        /// <param name="p_Segment">Dynlib data ELF segment</param>
         private void ParseDynlib(ISegment p_Segment)
         {
+            // Read out all of the dynlib data, which is used for parsing dyns
             m_DynlibData = p_Segment.GetFileContents();
         }
 
+        /// <summary>
+        /// Parse the elf and get the required information
+        /// </summary>
         private void Parse()
         {
+            // Check to see if we have a valid opened elf
             if (Elf is null)
                 return;
-
 
             // Hold our param data
             byte[] s_ParamData;
@@ -517,53 +559,11 @@ namespace stubtool.Parsing
             if (s_Dynlib is null)
                 return;
 
-            // TODO: This should probably be done in reverse order.
-            // Reason being, looking at SocraticBliss loader
-            // It seems to parse out the dynamic, and... welll...
-
-            /*
-             *         elif self.TAG in [Dynamic.DT_SCE_NEEDED_MODULE, Dynamic.DT_SCE_IMPORT_LIB,
-                          Dynamic.DT_SCE_IMPORT_LIB_ATTR, Dynamic.DT_SCE_EXPORT_LIB,
-                          Dynamic.DT_SCE_EXPORT_LIB_ATTR, Dynamic.DT_SCE_MODULE_INFO,
-                          Dynamic.DT_SCE_MODULE_ATTR, Dynamic.DT_SCE_FINGERPRINT,
-                          Dynamic.DT_SCE_ORIGINAL_FILENAME]:
-            self.ID             = self.VALUE >> 48
-            self.VERSION_MINOR  = (self.VALUE >> 40) & 0xF
-            self.VERSION_MAJOR  = (self.VALUE >> 32) & 0xF
-            self.INDEX          = self.VALUE & 0xFFF
-
-            if self.TAG in [Dynamic.DT_SCE_NEEDED_MODULE, Dynamic.DT_SCE_MODULE_INFO]:
-                modules[self.INDEX] = 0
-                return '%s | MID:%#x Version:%i.%i | %#x' % \
-                       (self.tag(), self.ID, self.VERSION_MAJOR, self.VERSION_MINOR, self.INDEX)
-            elif self.TAG in [Dynamic.DT_SCE_IMPORT_LIB, Dynamic.DT_SCE_EXPORT_LIB]:
-                libraries[self.INDEX] = self.ID
-                return '%s | LID:%#x Version:%i | %#x' % \
-                       (self.tag(), self.ID, self.VERSION_MAJOR, self.INDEX)
-            elif self.TAG == Dynamic.DT_SCE_MODULE_ATTR:
-                return '%s | %s' % (self.tag(), self.mod_attribute())
-            elif self.TAG in [Dynamic.DT_SCE_IMPORT_LIB_ATTR, Dynamic.DT_SCE_EXPORT_LIB_ATTR]:
-                return '%s | LID:%#x Attributes:%s' % \
-                       (self.tag(), self.ID, self.lib_attribute())
-            elif self.TAG == Dynamic.DT_SCE_FINGERPRINT:
-                Dynamic.FINGERPRINT = self.VALUE
-            elif self.TAG == Dynamic.DT_SCE_ORIGINAL_FILENAME:
-                stubs[self.INDEX] = 0
-
-            */
             // Parse all of the dynlib
             ParseDynlib(s_Dynlib);
 
             // Parse the dynamics
             ParseDynamic(s_Dynamic);
-
-            
-
-
-
-
-
-
         }
     }
 }
