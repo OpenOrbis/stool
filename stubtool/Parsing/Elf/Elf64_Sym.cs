@@ -2,12 +2,18 @@
 {
     internal class Elf64_Sym
     {
+        
         /// <summary>
         /// String table index of name.
         /// </summary>
-        public uint Name { get; set; }
+        public uint NidIndex { get; set; }
 
-        public string NameString { get; set; } = string.Empty;
+        /// <summary>
+        /// Name read out as a string
+        /// </summary>
+        public string NidString { get; set; } = string.Empty;
+
+        public string NameString {  get; set; } = string.Empty;
 
         /// <summary>
         /// Type and binding information.
@@ -15,10 +21,26 @@
         public byte Info { get; set; }
 
         /// <summary>
+        /// Symbol binding
+        /// </summary>
+        public SymbolBinding SymBind => (SymbolBinding)(Info >> 4);
+        
+        /// <summary>
+        /// Symbol Type
+        /// </summary>
+        public SymbolType SymType => (SymbolType)(Info & 0xF);
+
+
+        /// <summary>
         /// Reserved (not used).
         /// </summary>
         public byte Other { get; set; }
 
+        /// <summary>
+        /// Symbol visibility
+        /// </summary>
+        public SymbolVisibility Visibility => (SymbolVisibility)(Other & 0x3);
+        
         /// <summary>
         /// Section index of symbol.
         /// </summary>
@@ -38,12 +60,17 @@
 
         public Elf64_Sym(BinaryReader p_Reader)
         {
-            Name = p_Reader.ReadUInt32();
+            NidIndex = p_Reader.ReadUInt32();
             Info = p_Reader.ReadByte();
             Other = p_Reader.ReadByte();
             SectionIndex = p_Reader.ReadUInt16();
             Value = p_Reader.ReadUInt64();
             Size = p_Reader.ReadUInt64();
+        }
+
+        public override string ToString()
+        {
+            return $"NID: {NidString}, N: {NameString} T: {SymType}, B: {SymBind} SI: {SectionIndex}, SZ: {Size}";
         }
     }
 }

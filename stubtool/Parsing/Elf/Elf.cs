@@ -7,10 +7,19 @@ namespace stubtool.Parsing
 {
     internal class ElfParser
     {
+        /// <summary>
+        /// Elf file
+        /// </summary>
         public IELF? Elf { get; set; } = null;
 
+        /// <summary>
+        /// Path of elf file
+        /// </summary>
         public string ElfPath { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Reader for elf
+        /// </summary>
         public BinaryReader Reader { get; protected set; }
 
         public List<string> StringTable { get; protected set; } = new List<string>();
@@ -22,6 +31,7 @@ namespace stubtool.Parsing
         public string ModuleName { get; protected set; } = string.Empty;
 
         public List<Elf64_Sym> Symbols { get; protected set; } = new List<Elf64_Sym>();
+
         /// <summary>
         /// Exported Libraries
         /// </summary>
@@ -44,6 +54,25 @@ namespace stubtool.Parsing
         protected byte[] m_SymTableData;
 
         protected Dictionary<string, string> m_KnownNids = new Dictionary<string, string>();
+
+        public struct DynlibIndex
+        {
+            public int Id;
+            public int MajorVersion;
+            public int MinorVersion;
+            public int Offset;
+        }
+
+        protected List<DynlibIndex> DynlibImportLibraries = new List<DynlibIndex>();
+        protected List<DynlibIndex> DynlibImportLibraryAttributes = new List<DynlibIndex>();
+        protected List<DynlibIndex> DynlibNeededModules = new List<DynlibIndex>();
+        protected List<DynlibIndex> DynlibExportLibraries = new List<DynlibIndex>();
+        protected List<DynlibIndex> DynlibModuleAttributes = new List<DynlibIndex>();
+        protected List<DynlibIndex> DynlibFingerprint = new List<DynlibIndex>();
+        protected List<DynlibIndex> DynlibFilename = new List<DynlibIndex>();
+        protected List<DynlibIndex> DynlibModuleInfo = new List<DynlibIndex>();
+        protected List<DynlibIndex> DynlibExportLibraryAttributes = new List<DynlibIndex>();
+        protected List<DynlibIndex> DynlibStubModuleName = new List<DynlibIndex>();
 
         /// <summary>
         /// Parser for orbis elfs, this wraps some additional functionality over the regular elf parser
@@ -138,6 +167,17 @@ namespace stubtool.Parsing
             return true;
         }
 
+        private DynlibIndex ParseValue(ulong p_ValuePtr)
+        {
+            return new DynlibIndex
+            {
+                Id = (int)(p_ValuePtr >> 48),
+                MinorVersion = (int)((p_ValuePtr >> 40) & 0xF),
+                MajorVersion = (int)((p_ValuePtr >> 32) & 0xF),
+                Offset = (int)(p_ValuePtr & 0xFFF)
+            };
+        }
+
         /// <summary>
         /// Parses the dynamic segment for all required information
         /// </summary>
@@ -150,21 +190,6 @@ namespace stubtool.Parsing
             ulong s_SymTableOffset = 0;
             ulong s_SymTableSize = 0;
 
-            //ulong s_FileNameOffset = 0;
-
-            //ulong s_ProjectNameOffset = 0;
-
-            // id, (minor, major, index (offset in the dynlib data after fingerprint))
-            var s_ImportLibraries = new Dictionary<int, (int, int, int)>();
-            var s_ImportLibraryAttributes = new Dictionary<int, (int, int, int)>();
-            var s_NeededModules = new Dictionary<int, (int, int, int)>();
-            var s_ExportLibraries = new Dictionary<int, (int, int, int)>();
-            var s_ModuleAttributes = new Dictionary<int, (int, int, int)>();
-            var s_Fingerprint = new Dictionary<int, (int, int, int)>();
-            var s_FileName = new Dictionary<int, (int, int, int)>();
-            var s_ModuleInfo = new Dictionary<int, (int, int, int)>();
-            var s_ExportLibraryAttributes = new Dictionary<int, (int, int,int)>();
-            var s_StubModuleName = new Dictionary<int, (int, int,int)>();
             var s_Hash = (ulong)0;
             var s_HashTableSize = (ulong)0;
             var s_Got = (ulong)0;
@@ -186,95 +211,34 @@ namespace stubtool.Parsing
                         case 0: // DT_NULL
                             break;
                         case DynamicType.DT_SCE_FINGERPRINT:
-                            s_Fingerprint.Add(
-                                (int)(l_Dyn.ValPtr >> 48), 
-                                (
-                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
-                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
-                                    (int)(l_Dyn.ValPtr & 0xFFF)
-                                ));
+                            DynlibFingerprint.Add(ParseValue(l_Dyn.ValPtr));
                             break;
                         case DynamicType.DT_SCE_FILENAME:
-                            // s_FileNameOffset = l_Dyn.ValPtr;
-                            s_FileName.Add(
-                                (int)(l_Dyn.ValPtr >> 48), 
-                                (
-                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
-                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
-                                    (int)(l_Dyn.ValPtr & 0xFFF)
-                                ));
+                            DynlibFilename.Add(ParseValue(l_Dyn.ValPtr));
                             break;
                         case DynamicType.DT_SCE_MODULE_INFO:
-                            s_ModuleInfo.Add(
-                                (int)(l_Dyn.ValPtr >> 48), 
-                                (
-                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
-                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
-                                    (int)(l_Dyn.ValPtr & 0xFFF)
-                                ));
+                            DynlibModuleInfo.Add(ParseValue(l_Dyn.ValPtr));
                             break;
                         case DynamicType.DT_SCE_NEEDED_MODULE:
-                            s_NeededModules.Add(
-                                (int)(l_Dyn.ValPtr >> 48), 
-                                (
-                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
-                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
-                                    (int)(l_Dyn.ValPtr & 0xFFF)
-                                ));
+                            DynlibNeededModules.Add(ParseValue(l_Dyn.ValPtr));
                             break;
                         case DynamicType.DT_SCE_MODULE_ATTR:
-                            s_ModuleAttributes.Add(
-                                (int)(l_Dyn.ValPtr >> 48), 
-                                (
-                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
-                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
-                                    (int)(l_Dyn.ValPtr & 0xFFF)
-                                ));
+                            DynlibModuleAttributes.Add(ParseValue(l_Dyn.ValPtr));
                             break;
                         case DynamicType.DT_SCE_EXPORT_LIB:
-                            s_ExportLibraries.Add(
-                                (int)(l_Dyn.ValPtr >> 48), 
-                                (
-                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
-                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
-                                    (int)(l_Dyn.ValPtr & 0xFFF)
-                                ));
+                            DynlibExportLibraries.Add(ParseValue(l_Dyn.ValPtr));
                             break;
                         case DynamicType.DT_SCE_IMPORT_LIB:
-                            s_ImportLibraries.Add(
-                                (int)(l_Dyn.ValPtr >> 48), 
-                                (
-                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
-                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
-                                    (int)(l_Dyn.ValPtr & 0xFFF)
-                                ));
+                            DynlibImportLibraries.Add(ParseValue(l_Dyn.ValPtr));
                             break;
                         case DynamicType.DT_SCE_EXPORT_LIB_ATTR:
-                            s_ExportLibraryAttributes.Add(
-                                (int)(l_Dyn.ValPtr >> 48), 
-                                (
-                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
-                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
-                                    (int)(l_Dyn.ValPtr & 0xFFF)
-                                ));
+                            DynlibExportLibraryAttributes.Add(ParseValue(l_Dyn.ValPtr));
                             break;
                         case DynamicType.DT_SCE_IMPORT_LIB_ATTR:
-                            s_ImportLibraryAttributes.Add(
-                                (int)(l_Dyn.ValPtr >> 48), 
-                                (
-                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
-                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
-                                    (int)(l_Dyn.ValPtr & 0xFFF)
-                                ));
+                            DynlibImportLibraryAttributes.Add(ParseValue(l_Dyn.ValPtr));
                             break;
                         case DynamicType.DT_SCE_STUB_MODULE_NAME:
-                            s_StubModuleName.Add(
-                                (int)(l_Dyn.ValPtr >> 48), 
-                                (
-                                    (int)((l_Dyn.ValPtr >> 40) & 0xF),
-                                    (int)((l_Dyn.ValPtr >> 32) & 0xF), 
-                                    (int)(l_Dyn.ValPtr & 0xFFF)
-                                ));
+                            DynlibStubModuleName.Add(ParseValue(l_Dyn.ValPtr));
                             break;
                         case DynamicType.DT_SCE_STUB_MODULE_VER:
                             break;
@@ -305,48 +269,14 @@ namespace stubtool.Parsing
                 } while (true);
             }
 
-                        /*
-             *         elif self.TAG in [Dynamic.DT_SCE_NEEDED_MODULE, Dynamic.DT_SCE_IMPORT_LIB,
-                          Dynamic.DT_SCE_IMPORT_LIB_ATTR, Dynamic.DT_SCE_EXPORT_LIB,
-                          Dynamic.DT_SCE_EXPORT_LIB_ATTR, Dynamic.DT_SCE_MODULE_INFO,
-                          Dynamic.DT_SCE_MODULE_ATTR, Dynamic.DT_SCE_FINGERPRINT,
-                          Dynamic.DT_SCE_ORIGINAL_FILENAME]:
-            self.ID             = self.VALUE >> 48
-            self.VERSION_MINOR  = (self.VALUE >> 40) & 0xF
-            self.VERSION_MAJOR  = (self.VALUE >> 32) & 0xF
-            self.INDEX          = self.VALUE & 0xFFF
-
-            if self.TAG in [Dynamic.DT_SCE_NEEDED_MODULE, Dynamic.DT_SCE_MODULE_INFO]:
-                modules[self.INDEX] = 0
-                return '%s | MID:%#x Version:%i.%i | %#x' % \
-                       (self.tag(), self.ID, self.VERSION_MAJOR, self.VERSION_MINOR, self.INDEX)
-            elif self.TAG in [Dynamic.DT_SCE_IMPORT_LIB, Dynamic.DT_SCE_EXPORT_LIB]:
-                libraries[self.INDEX] = self.ID
-                return '%s | LID:%#x Version:%i | %#x' % \
-                       (self.tag(), self.ID, self.VERSION_MAJOR, self.INDEX)
-            elif self.TAG == Dynamic.DT_SCE_MODULE_ATTR:
-                return '%s | %s' % (self.tag(), self.mod_attribute())
-            elif self.TAG in [Dynamic.DT_SCE_IMPORT_LIB_ATTR, Dynamic.DT_SCE_EXPORT_LIB_ATTR]:
-                return '%s | LID:%#x Attributes:%s' % \
-                       (self.tag(), self.ID, self.lib_attribute())
-            elif self.TAG == Dynamic.DT_SCE_FINGERPRINT:
-                Dynamic.FINGERPRINT = self.VALUE
-            elif self.TAG == Dynamic.DT_SCE_ORIGINAL_FILENAME:
-                stubs[self.INDEX] = 0
-
-            */
-
-            //File.WriteAllBytes("dynlib_data.bin", m_DynlibData);
-            //File.WriteAllBytes("string_table.bin", m_StringTableData);
-
             // Open a new reader to dynlib data
             using var s_DynlibReader = new BinaryReader(new MemoryStream(m_DynlibData));
 
             // Validate that we have any fingerprint data
-            if (s_Fingerprint.Count > 0)
+            if (DynlibFingerprint.Count > 0)
             {
                 // Get the offset in dynlib data
-                var s_FingerprintOffset = s_Fingerprint.Values.First().Item3;
+                var s_FingerprintOffset = DynlibFingerprint.First().Offset;
 
                 // Bounds check the fingerprint offset
                 if (s_FingerprintOffset >= m_DynlibData.Length)
@@ -362,10 +292,10 @@ namespace stubtool.Parsing
             }
             
             // Validate that we have any filename data
-            if (s_FileName.Count > 0)
+            if (DynlibFilename.Count > 0)
             {
                 // Get file name offset
-                var s_FileNameOffset = s_FileName.Values.First().Item3;
+                var s_FileNameOffset = DynlibFilename.First().Offset;
                 
                 // Bounds check
                 if (s_FileNameOffset >= m_DynlibData.Length)
@@ -379,9 +309,9 @@ namespace stubtool.Parsing
             }
 
             // Validate and parse exports
-            foreach (var l_ExportLibrary in s_ExportLibraries)
+            foreach (var l_ExportLibrary in DynlibExportLibraries)
             {
-                var s_Offset = l_ExportLibrary.Value.Item3;
+                var s_Offset = l_ExportLibrary.Offset;
 
                 if (s_Offset >= m_DynlibData.Length)
                     throw new Exception("export library offset is out of bounds.");
@@ -395,21 +325,21 @@ namespace stubtool.Parsing
                 // Create a new representation
                 var s_ExportLibrary = new SceExportLibrary
                 {
-                    Id = l_ExportLibrary.Key,
-                    Minor = l_ExportLibrary.Value.Item1,
-                    Major = l_ExportLibrary.Value.Item2,
-                    Index = l_ExportLibrary.Value.Item3,
+                    Id = l_ExportLibrary.Id,
+                    Minor = l_ExportLibrary.MinorVersion,
+                    Major = l_ExportLibrary.MajorVersion,
+                    Index = l_ExportLibrary.Offset,
                     Name = s_Name
                 };
 
                 ExportLibraries.Add(s_ExportLibrary);
             }
 
-            foreach (var l_ExportLibraryAttribute in s_ExportLibraryAttributes)
+            foreach (var l_ExportLibraryAttribute in DynlibExportLibraryAttributes)
             {
-                var s_Id = l_ExportLibraryAttribute.Key;
+                var s_Id = l_ExportLibraryAttribute.Id;
 
-                var s_Value = l_ExportLibraryAttribute.Value.Item3;
+                var s_Value = l_ExportLibraryAttribute.Offset;
 
                 var s_Found = ExportLibraries.FirstOrDefault(p_ExportLibrary => p_ExportLibrary.Id == s_Id);
                 if (s_Found == null)
@@ -418,9 +348,9 @@ namespace stubtool.Parsing
                 s_Found.Attribute = (SceLibraryAttribute)s_Value;
             }
 
-            foreach (var l_ImportLibrary in s_ImportLibraries)
+            foreach (var l_ImportLibrary in DynlibImportLibraries)
             {
-                var s_Offset = l_ImportLibrary.Value.Item3;
+                var s_Offset = l_ImportLibrary.Offset;
 
                 if (s_Offset >= m_DynlibData.Length)
                     throw new Exception("export library offset is out of bounds.");
@@ -434,21 +364,21 @@ namespace stubtool.Parsing
                 // Create a new representation
                 var s_ImportLibrary = new SceImportLibrary
                 {
-                    Id = l_ImportLibrary.Key,
-                    Minor = l_ImportLibrary.Value.Item1,
-                    Major = l_ImportLibrary.Value.Item2,
-                    Index = l_ImportLibrary.Value.Item3,
+                    Id = l_ImportLibrary.Id,
+                    Minor = l_ImportLibrary.MinorVersion,
+                    Major = l_ImportLibrary.MajorVersion,
+                    Index = l_ImportLibrary.Offset,
                     Name = s_Name
                 };
 
                 ImportLibraries.Add(s_ImportLibrary);
             }
 
-            foreach (var l_ImportLibraryAttribute in s_ImportLibraryAttributes)
+            foreach (var l_ImportLibraryAttribute in DynlibImportLibraryAttributes)
             {
-                var s_Id = l_ImportLibraryAttribute.Key;
+                var s_Id = l_ImportLibraryAttribute.Id;
 
-                var s_Value = l_ImportLibraryAttribute.Value.Item3;
+                var s_Value = l_ImportLibraryAttribute.Offset;
 
                 var s_Found = ImportLibraries.FirstOrDefault(p_ExportLibrary => p_ExportLibrary.Id == s_Id);
                 if (s_Found == null)
@@ -457,9 +387,9 @@ namespace stubtool.Parsing
                 s_Found.Attribute = (SceLibraryAttribute)s_Value;
             }
 
-            foreach (var l_ModuleInfo in s_ModuleInfo)
+            foreach (var l_ModuleInfo in DynlibModuleInfo)
             {
-                var s_Offset = l_ModuleInfo.Value.Item3;
+                var s_Offset = l_ModuleInfo.Offset;
 
                 if (s_Offset >= m_DynlibData.Length)
                     throw new Exception("export library offset is out of bounds.");
@@ -473,10 +403,10 @@ namespace stubtool.Parsing
                 ModuleName = s_Name;
             }
 
-            foreach (var l_NeededModule in s_NeededModules)
+            foreach (var l_NeededModule in DynlibNeededModules)
             {
-                var s_Id = l_NeededModule.Key;
-                var s_Offset = l_NeededModule.Value.Item3;
+                var s_Id = l_NeededModule.Id;
+                var s_Offset = l_NeededModule.Offset;
 
                 if (s_Offset >= m_DynlibData.Length)
                     throw new Exception("export library offset is out of bounds.");
@@ -518,8 +448,10 @@ namespace stubtool.Parsing
                     {
                         var l_Symbol = new Elf64_Sym(s_SymTabReader);
 
-                        s_StringTableReader.Seek(l_Symbol.Name, SeekOrigin.Begin);
-                        l_Symbol.NameString = s_StringTableReader.ReadNullTerminatedString();
+                        s_StringTableReader.Seek(l_Symbol.NidIndex, SeekOrigin.Begin);
+                        l_Symbol.NidString = s_StringTableReader.ReadNullTerminatedString();
+                        l_Symbol.NameString = GetNameFromNid(l_Symbol.NidString);
+                        
 
                         Symbols.Add(l_Symbol);
                     }
@@ -529,74 +461,21 @@ namespace stubtool.Parsing
             
         }
 
+        private string GetNameFromNid(string p_Nid)
+        {
+            var s_Index = p_Nid.IndexOf('#');
+            if (s_Index != -1)
+                p_Nid = p_Nid.Substring(0, s_Index);
+
+            if (!m_KnownNids.TryGetValue(p_Nid, out string? s_Name))
+                return string.Empty;
+
+            return s_Name ?? string.Empty;
+        }
+
         private void ParseDynlib(ISegment p_Segment)
         {
             m_DynlibData = p_Segment.GetFileContents();
-
-            // Open a new reader to our dynlib data
-            using var s_Reader = new BinaryReader(new MemoryStream(m_DynlibData));
-
-            // Check to see if we have enough to read the fingerprint
-            if (s_Reader.BaseStream.Length < 24)
-            {
-                Console.WriteLine("Could not read dynlib data, no fingerprint exists.");
-                return;
-            }
-
-            // Read out the fingerprint
-            var s_Fingerprint = s_Reader.ReadBytes(24);
-
-            // Read the first null module entry
-            s_Reader.ReadByte();
-
-            var s_List = new List<string>();
-            var s_List2 = new List<string>();
-            for (; ; )
-            {
-                var s_Name = s_Reader.ReadNullTerminatedString();
-                if (string.IsNullOrWhiteSpace(s_Name))
-                    break;
-
-                s_List.Add(s_Name);
-
-                if (s_Name.Contains('#'))
-                {
-                    // Add for tracking later, TODO: Remove
-                    s_List2.Add(s_Name);
-
-                    // Split all of the parts of the name
-                    var s_Parts = s_Name.Split('#', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-
-                    // Validate that we have at least 3 parts, the nid, module id, library id
-                    if (s_Parts.Length < 3)
-                    {
-                        Console.WriteLine($"Could not parse {s_Name}.");
-                        continue;
-                    }
-
-                    // Get the NID
-                    var s_Nid = s_Parts[0];
-
-                    // Attempt to get the matching name if it's already known
-                    m_KnownNids.TryGetValue(s_Nid, out string? s_NidName);
-
-                    // Get the module id
-                    var s_ModuleId = c_EncodeSet.IndexOf(s_Parts[1]);
-
-                    // Get the library id
-                    var s_LibraryId = c_EncodeSet.IndexOf(s_Parts[2]);
-
-                    // Hold our demangled name if known
-                    var s_DemangledName = string.Empty;
-
-                    if (!string.IsNullOrWhiteSpace(s_NidName))
-                        s_DemangledName = CxxDemangler.CxxDemangler.Demangle(s_NidName);
-
-
-                    Console.WriteLine($"Module: {s_ModuleId}, Library: {s_LibraryId}, Nid: {s_Nid}, Demangled: {s_DemangledName}");
-                }
-            }
-
         }
 
         private void Parse()
