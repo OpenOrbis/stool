@@ -13,6 +13,9 @@
         /// </summary>
         public string NidString { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Human readable name (if C++, it's mangled)
+        /// </summary>
         public string NameString {  get; set; } = string.Empty;
 
         /// <summary>
@@ -55,6 +58,16 @@
         /// Size of associated object.
         /// </summary>
         public ulong Size { get; set; }
+
+        /// <summary>
+        /// Library Id in the ElfParser
+        /// </summary>
+        public int LibraryId { get; set; } = -1;
+
+        /// <summary>
+        /// ModuleId in the ElfParser
+        /// </summary>
+        public int ModuleId { get; set; } = -1;
 
         public const int c_Elf64_SymSize = 24;
 

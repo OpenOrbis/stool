@@ -40,5 +40,9 @@ namespace stubtool.Stubs
         // The default library version
         protected static SemanticVersion c_DefaultLibraryVersion = SemanticVersion.Parse("1.00");
 
+        public override string ToString()
+        {
+            return $"{Name}";
+        }
     }
 }

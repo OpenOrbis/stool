@@ -1,5 +1,7 @@
 using CommandLine;
 using stubtool.Parsing;
+using stubtool.Stubs;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace stubtool.CLI
 {
@@ -74,6 +76,8 @@ namespace stubtool.CLI
                 }
             }
 
+            var s_FirmwareVersion = new System.Management.Automation.SemanticVersion(p_Options.Version);
+
             // Get all files in the directory
             var s_AllFilesList = Directory.GetFiles(p_Options.InputDirectory, "*.*", SearchOption.AllDirectories).ToList();
 
@@ -106,6 +110,87 @@ namespace stubtool.CLI
 
                 // Add the parsed elf
                 s_Parsers.Add(s_Parser);
+            }
+
+            // Hold all of our modules
+            var s_Modules = new List<SharedObjectModule>();
+
+            foreach (var s_Parser in s_Parsers)
+            {
+                // Create a new stool representation of SharedObjectModule
+                var s_SharedObjectModule = new SharedObjectModule
+                {
+                    Version = new System.Management.Automation.SemanticVersion(p_Options.Version),
+                    Name = s_Parser.ModuleName,
+                };
+
+                // Iterate over all of the symbols
+                foreach (var s_Symbol in s_Parser.Symbols)
+                {
+                    // Get the exported module
+                    var s_ExportedModule = s_Parser.ExportLibraries.FirstOrDefault(p_ExportLibrary => p_ExportLibrary.Id == s_Symbol.LibraryId);
+                    
+                    // Validate the exported module
+                    if (s_ExportedModule is null)
+                    {
+                        // ngl, I don't think this should happen, but we will echo out a error just in case
+                        if (!p_Options.Quiet)
+                            Console.WriteLine($"ERROR: was not able to find symbol (nid: {s_Symbol.NidString}, name: {s_Symbol.NameString}) export library ({s_Parser.FileName}).");
+                        continue;
+                    }
+
+                    // See if this library has already been added
+                    var s_SharedObjectLibrary = s_SharedObjectModule.Libraries.FirstOrDefault(p_Library => p_Library.Name == s_ExportedModule.Name);
+                    if (s_SharedObjectLibrary is null)
+                    {
+                        // If not create a new library
+                        s_SharedObjectLibrary = new SharedObjectLibrary
+                        {
+                            Exported = true,
+                            SemVer = s_FirmwareVersion,
+                            Name = s_ExportedModule.Name,
+                            Brief = $"{s_ExportedModule.Name} v {s_FirmwareVersion} on {DateTime.Now}",
+                        };
+
+                        // Add the library to our list
+                        s_SharedObjectModule.Libraries.Add(s_SharedObjectLibrary);
+                    }
+
+                    // Depending on the symbol type we will create function or data
+                    switch (s_Symbol.SymType)
+                    {
+                        // Handle functions
+                        case Parsing.Elf.SymbolType.STT_FUNC:
+                            s_SharedObjectLibrary.Symbols.Add(new SharedObjectSymbolFunction
+                            {
+                                EncodedId = s_Symbol.NidString,
+                                MinVer = s_FirmwareVersion,
+                                MaxVer = s_FirmwareVersion,
+                                Name = (string.IsNullOrWhiteSpace(s_Symbol.NameString) ? s_Symbol.NidString : s_Symbol.NameString),
+                                ReturnValueType = "void",
+                                SymbolType = SharedObjectSymbolType.Function,
+                            });
+                            break;
+
+                        // Handle data
+                        case Parsing.Elf.SymbolType.STT_OBJECT:
+                            // TODO: See if we can get the symbol size here
+                            s_SharedObjectLibrary.Symbols.Add(new SharedObjectSymbolData
+                            {
+                                EncodedId = s_Symbol.NidString,
+                                MinVer = s_FirmwareVersion,
+                                MaxVer = s_FirmwareVersion,
+                                Name = (string.IsNullOrWhiteSpace(s_Symbol.NameString) ? s_Symbol.NidString : s_Symbol.NameString),
+                                SymbolType = SharedObjectSymbolType.Data,
+                                ValueType = "char",
+                            });
+                            break;
+                        default:
+                            throw new NotImplementedException("some other kind of type found.");
+                    }
+                }
+
+                s_Modules.Add(s_SharedObjectModule);
             }
             return 0;
         }

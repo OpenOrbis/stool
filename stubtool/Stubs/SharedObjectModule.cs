@@ -24,5 +24,10 @@ namespace stubtool.Stubs
 
         // Default module version
         static SemanticVersion c_DefaultModuleVersion = SemanticVersion.Parse("1.00");
+
+        public override string ToString()
+        {
+            return $"{Name} {Version} ({Libraries.Count}) libraries";
+        }
     }
 }

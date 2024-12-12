@@ -495,7 +495,14 @@ namespace stubtool.Parsing
 
                         // See if we have a human readable name from nid
                         l_Symbol.NameString = GetNameFromNid(l_Symbol.NidString);
-                        
+
+                        var s_HasLibraryAndModuleIds = GetLibraryAndModuleIdFromNid(l_Symbol.NidString, out int p_LibraryId, out int p_ModuleId);
+                        if (s_HasLibraryAndModuleIds)
+                        {
+                            l_Symbol.LibraryId = p_LibraryId;
+                            l_Symbol.ModuleId = p_ModuleId;
+                        }
+
                         // Add the symbol to our list
                         Symbols.Add(l_Symbol);
                     }
@@ -524,6 +531,25 @@ namespace stubtool.Parsing
                 return string.Empty;
 
             return s_Name ?? string.Empty;
+        }
+
+        private bool GetLibraryAndModuleIdFromNid(string p_Nid, out int p_LibraryId, out int p_ModuleId)
+        {
+            p_LibraryId = -1;
+            p_ModuleId = -1;
+
+            var s_LibraryIndex = p_Nid.IndexOf('#');
+            if (s_LibraryIndex == -1)
+                return false;
+
+            var s_ModuleIndex = p_Nid.LastIndexOf('#');
+            if (s_ModuleIndex == -1)
+                return false;
+
+            p_LibraryId = c_EncodeSet.IndexOf(p_Nid[s_LibraryIndex + 1]);
+            p_ModuleId = c_EncodeSet.IndexOf(p_Nid[s_ModuleIndex + 1]);
+
+            return true;
         }
 
         /// <summary>

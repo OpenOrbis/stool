@@ -44,13 +44,20 @@ namespace stubtool.Stubs
         /// <summary>
         /// Minimum version for this symbol
         /// </summary>
-        public SemanticVersion MinVer { get; set; } = c_DefaultMinVer;
+        public SemanticVersion MinVer { get; set; } = c_DefaultVersion;
+
+        public SemanticVersion MaxVer { get; set; } = c_DefaultVersion;
 
         // The default comment when one is not provided
         public const string c_DefaultComment = "Empty Comment";
 
         // The default minimum version when one is not provided
-        private static SemanticVersion c_DefaultMinVer = new SemanticVersion("1.0");
+        private static SemanticVersion c_DefaultVersion = new SemanticVersion("1.0");
+
+        public override string ToString()
+        {
+            return $"{Name} - [{MinVer} - {MaxVer}";
+        }
     }
 
     /// <summary>
