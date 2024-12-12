@@ -73,7 +73,7 @@ namespace stubtool.CLI
             }
 
             // Load the original
-            var s_OriginalSharedObjects = JsonSerializer.Deserialize<SharedObject[]>(File.ReadAllText(p_Options.OriginalFile), Utils.SerializerOptions);
+            var s_OriginalSharedObjects = JsonSerializer.Deserialize<SharedObjectModule[]>(File.ReadAllText(p_Options.OriginalFile), Utils.SerializerOptions);
             if (s_OriginalSharedObjects is null)
             {
                 Console.WriteLine($"Could not deserialize original file ({p_Options.OriginalFile}), invalid format.");
@@ -84,7 +84,7 @@ namespace stubtool.CLI
             var s_NewSharedObjects = s_OriginalSharedObjects.ToList();
 
             // Load the combining file
-            var s_CombiningSharedObjects = JsonSerializer.Deserialize<SharedObject[]>(File.ReadAllText(p_Options.CombiningFile), Utils.SerializerOptions);
+            var s_CombiningSharedObjects = JsonSerializer.Deserialize<SharedObjectModule[]>(File.ReadAllText(p_Options.CombiningFile), Utils.SerializerOptions);
             if (s_CombiningSharedObjects is null)
             {
                 Console.WriteLine($"Could not deserialize combining file ({p_Options.CombiningFile}), invalid format.");
@@ -121,79 +121,84 @@ namespace stubtool.CLI
 
                     throw new NotImplementedException("Adding new modules has not been implemented yet");
                 }
+
+                // TODO: FIX THIS SHIT
+                throw new NotImplementedException();
                 
                 // This isn't needed for this tool, just a nice to have
                 if (!p_Options.Quiet)
                 {
                     // Check to see if any of the new shared object's names are not found in the original
-                    if (l_CombinedSharedObject.SharedObjectNames.Any(p_Name => !l_OriginalSharedObject.SharedObjectNames.Contains(p_Name)))
-                        Console.WriteLine($"NOTE: Combining shared object ({l_CombinedSharedObject.Name}) has additional shared object names.");
+                    // TODO: Fix this
+                    //if (l_CombinedSharedObject.Libraries.Any(p_Library => !l_OriginalSharedObject.SharedObjectNames.Contains(p_Name)))
+                    //    Console.WriteLine($"NOTE: Combining shared object ({l_CombinedSharedObject.Name}) has additional shared object names.");
+                    throw new NotImplementedException();
                 }
 
 
-                foreach (var l_CombinedModule in l_CombinedSharedObject.Modules)
-                {
-                    var l_OriginalModule = l_OriginalSharedObject.Modules.FirstOrDefault(p_OrigModule => p_OrigModule.Name == l_CombinedModule.Name);
-                    if (l_OriginalModule is null)
-                    {
-                        if (!p_Options.Quiet)
-                            Console.WriteLine($"Could not find {l_CombinedModule.Name} in original set.");
+                //foreach (var l_CombinedModule in l_CombinedSharedObject)
+                //{
+                //    var l_OriginalModule = l_OriginalSharedObject.Modules.FirstOrDefault(p_OrigModule => p_OrigModule.Name == l_CombinedModule.Name);
+                //    if (l_OriginalModule is null)
+                //    {
+                //        if (!p_Options.Quiet)
+                //            Console.WriteLine($"Could not find {l_CombinedModule.Name} in original set.");
 
-                        continue;
-                    }
+                //        continue;
+                //    }
 
-                    // Update all of the versions to whichever is lowest
-                    if (l_CombinedModule.Version > l_OriginalModule.Version)
-                    {
-                        if (!p_Options.Quiet)
-                            Console.WriteLine($"Updating lowest fw of {l_CombinedModule.Name} to {l_OriginalModule.Version}");
+                //    // Update all of the versions to whichever is lowest
+                //    if (l_CombinedModule.Version > l_OriginalModule.Version)
+                //    {
+                //        if (!p_Options.Quiet)
+                //            Console.WriteLine($"Updating lowest fw of {l_CombinedModule.Name} to {l_OriginalModule.Version}");
                         
-                        l_CombinedModule.Version = l_OriginalModule.Version;
-                    }
+                //        l_CombinedModule.Version = l_OriginalModule.Version;
+                //    }
 
-                    // First we will compare each of the similar libraries
-                    foreach (var l_CombinedLibrary in l_CombinedModule.Libraries)
-                    {
-                        var l_OriginalLibrary = l_OriginalModule.Libraries.FirstOrDefault(p_Library => p_Library.Name == l_CombinedLibrary.Name);
-                        if (l_OriginalLibrary is null)
-                        {
-                            if (!p_Options.Quiet)
-                                Console.WriteLine($"Library {l_CombinedLibrary.Name} not found in original.");
+                //    // First we will compare each of the similar libraries
+                //    foreach (var l_CombinedLibrary in l_CombinedModule.Libraries)
+                //    {
+                //        var l_OriginalLibrary = l_OriginalModule.Libraries.FirstOrDefault(p_Library => p_Library.Name == l_CombinedLibrary.Name);
+                //        if (l_OriginalLibrary is null)
+                //        {
+                //            if (!p_Options.Quiet)
+                //                Console.WriteLine($"Library {l_CombinedLibrary.Name} not found in original.");
                             
-                            continue;
-                        }
+                //            continue;
+                //        }
 
-                        // Update the lowest version
-                        if (l_OriginalLibrary.SemVer < l_CombinedLibrary.SemVer)
-                        {
-                            if (!p_Options.Quiet)
-                                Console.WriteLine($"Library {l_CombinedLibrary.Name} version {l_CombinedLibrary.SemVer} < {l_OriginalLibrary.SemVer} updating lowest fw.");
+                //        // Update the lowest version
+                //        if (l_OriginalLibrary.SemVer < l_CombinedLibrary.SemVer)
+                //        {
+                //            if (!p_Options.Quiet)
+                //                Console.WriteLine($"Library {l_CombinedLibrary.Name} version {l_CombinedLibrary.SemVer} < {l_OriginalLibrary.SemVer} updating lowest fw.");
                             
-                            l_CombinedLibrary.SemVer = l_OriginalLibrary.SemVer;
-                        }
+                //            l_CombinedLibrary.SemVer = l_OriginalLibrary.SemVer;
+                //        }
 
-                        if (l_CombinedLibrary.Exported != l_OriginalLibrary.Exported)
-                        {
-                            if (l_OriginalLibrary.Exported)
-                                l_CombinedLibrary.Exported = true;
-                        }
+                //        if (l_CombinedLibrary.Exported != l_OriginalLibrary.Exported)
+                //        {
+                //            if (l_OriginalLibrary.Exported)
+                //                l_CombinedLibrary.Exported = true;
+                //        }
 
-                        foreach (var l_CombinedSymbol in l_CombinedLibrary.Symbols)
-                        {
-                            var l_OriginalSymbol = l_OriginalLibrary.Symbols.FirstOrDefault(p_Symbol => p_Symbol.Name == l_CombinedSymbol.Name);
-                            if (l_OriginalSymbol is null)
-                                continue;
+                //        foreach (var l_CombinedSymbol in l_CombinedLibrary.Symbols)
+                //        {
+                //            var l_OriginalSymbol = l_OriginalLibrary.Symbols.FirstOrDefault(p_Symbol => p_Symbol.Name == l_CombinedSymbol.Name);
+                //            if (l_OriginalSymbol is null)
+                //                continue;
                             
-                            switch (l_CombinedSymbol)
-                            {
-                            case SharedObjectSymbolFunction p_Function:
-                                break;
-                            case SharedObjectSymbolData p_Data:
-                                break;
-                            }
-                        }
-                    }
-                }
+                //            switch (l_CombinedSymbol)
+                //            {
+                //            case SharedObjectSymbolFunction p_Function:
+                //                break;
+                //            case SharedObjectSymbolData p_Data:
+                //                break;
+                //            }
+                //        }
+                //    }
+                //}
             }
             return 0;
         }

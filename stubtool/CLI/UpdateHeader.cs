@@ -96,7 +96,7 @@ namespace stubtool.CLI
                 return -3;
             }
 
-            var s_SharedObjects = JsonSerializer.Deserialize<SharedObject[]>(s_JsonContents, Utils.SerializerOptions);
+            var s_SharedObjects = JsonSerializer.Deserialize<SharedObjectModule[]>(s_JsonContents, Utils.SerializerOptions);
             if (s_SharedObjects is null)
             {
                 Console.WriteLine("Could not deserialize json format.");
@@ -106,91 +106,86 @@ namespace stubtool.CLI
             bool s_HasSymbol = !string.IsNullOrWhiteSpace(p_Options.Symbol);
             bool s_HasUpdated = false;
 
-            foreach (var l_SharedObject in s_SharedObjects)
+            foreach (var l_Module in s_SharedObjects)
             {
                 if (s_HasUpdated)
                     break;
-                foreach (var l_Module in l_SharedObject.Modules)
+
+                for (var i = 0; i < l_Module.Libraries.Count; ++i)
                 {
+                    var l_Library = l_Module.Libraries[i];
+
+                    // We only check exported libraries
+                    if (!l_Library.Exported)
+                        continue;
+
+                    // Validate the library by name
+                    if (!l_Library.Name.Equals(p_Options.Library, StringComparison.CurrentCultureIgnoreCase))
+                        continue;
+
+                    SharedObjectSymbol? l_Symbol;
+                    if (s_HasSymbol)
+                        l_Symbol = l_Library.Symbols.FirstOrDefault(p_Symbol => p_Symbol.Name.Equals(p_Options.Symbol, StringComparison.CurrentCulture));
+                    else
+                        l_Symbol = l_Library.Symbols.FirstOrDefault(p_Symbol => p_Symbol.Id == p_Options.Id);
+
+                    if (l_Symbol is null)
+                        continue;
+
+                    var s_SymbolIndex = l_Library.Symbols.IndexOf(l_Symbol);
+                    if (s_SymbolIndex == -1)
+                    {
+                        // TODO: Error message
+                        continue;
+                    }
+
+                    if (p_Options.Data)
+                    {
+                        var s_DataSymbol = new SharedObjectSymbolData
+                        {
+                            Id = l_Symbol.Id,
+                            EncodedId = l_Symbol.EncodedId,
+                            Name = l_Symbol.Name,
+                            Description = string.IsNullOrWhiteSpace(p_Options.Description) ? l_Symbol.Description : p_Options.Description,
+                            SymbolType = SharedObjectSymbolType.Data,
+                            MinVer = p_Options.MinVer < l_Symbol.MinVer ? p_Options.MinVer : l_Symbol.MinVer, // TODO: Sanity Check
+                            ValueType = s_Parser.ReturnType
+                        };
+
+                        l_Library.Symbols[s_SymbolIndex] = s_DataSymbol;
+                        s_HasUpdated = true;
+                    }
+                    else if (p_Options.Function)
+                    {
+                        var s_FunctionSymbol = new SharedObjectSymbolFunction
+                        {
+                            Id = l_Symbol.Id,
+                            EncodedId = l_Symbol.EncodedId,
+                            Name = l_Symbol.Name,
+                            Description = string.IsNullOrWhiteSpace(p_Options.Description) ? l_Symbol.Description : p_Options.Description,
+                            SymbolType = SharedObjectSymbolType.Function,
+                            MinVer = p_Options.MinVer < l_Symbol.MinVer ? p_Options.MinVer : l_Symbol.MinVer, // TODO: Sanity Check
+                            ReturnValueType = s_Parser.ReturnType,
+                            ReturnValueDescription = string.Empty,
+                            Arguments = new List<SharedObjectSymbolFunctionArgument>()
+                        };
+
+                        foreach (var l_Arg in s_Parser.Arguments)
+                            s_FunctionSymbol.Arguments.Add(new SharedObjectSymbolFunctionArgument
+                            {
+                                ValueType = l_Arg.Type,
+                                Name = l_Arg.Name
+                            });
+
+                        l_Library.Symbols[s_SymbolIndex] = s_FunctionSymbol;
+                        s_HasUpdated = true;
+                    }
+
                     if (s_HasUpdated)
                         break;
-
-                    for (var i = 0; i < l_Module.Libraries.Count; ++i)
-                    {
-                        var l_Library = l_Module.Libraries[i];
-
-                        // We only check exported libraries
-                        if (!l_Library.Exported)
-                            continue;
-                        
-                        // Validate the library by name
-                        if (!l_Library.Name.Equals(p_Options.Library, StringComparison.CurrentCultureIgnoreCase))
-                            continue;
-                        
-                        SharedObjectSymbol? l_Symbol;
-                        if (s_HasSymbol)
-                            l_Symbol = l_Library.Symbols.FirstOrDefault(p_Symbol => p_Symbol.Name.Equals(p_Options.Symbol, StringComparison.CurrentCulture));
-                        else
-                            l_Symbol = l_Library.Symbols.FirstOrDefault(p_Symbol => p_Symbol.Id == p_Options.Id);
-                        
-                        if (l_Symbol is null)
-                            continue;
-
-                        var s_SymbolIndex = l_Library.Symbols.IndexOf(l_Symbol);
-                        if (s_SymbolIndex == -1)
-                        {
-                            // TODO: Error message
-                            continue;
-                        }
-
-                        if (p_Options.Data)
-                        {
-                            var s_DataSymbol = new SharedObjectSymbolData
-                            {
-                                Id = l_Symbol.Id,
-                                EncodedId = l_Symbol.EncodedId,
-                                Name = l_Symbol.Name,
-                                Description = string.IsNullOrWhiteSpace(p_Options.Description) ? l_Symbol.Description : p_Options.Description,
-                                SymbolType = SharedObjectSymbolType.Data,
-                                MinVer = p_Options.MinVer < l_Symbol.MinVer ? p_Options.MinVer : l_Symbol.MinVer, // TODO: Sanity Check
-                                ValueType = s_Parser.ReturnType
-                            };
-
-                            l_Library.Symbols[s_SymbolIndex] = s_DataSymbol;
-                            s_HasUpdated = true;
-                        }
-                        else if (p_Options.Function)
-                        {
-                            var s_FunctionSymbol = new SharedObjectSymbolFunction
-                            {
-                                Id = l_Symbol.Id,
-                                EncodedId = l_Symbol.EncodedId,
-                                Name = l_Symbol.Name,
-                                Description = string.IsNullOrWhiteSpace(p_Options.Description) ? l_Symbol.Description : p_Options.Description,
-                                SymbolType = SharedObjectSymbolType.Function,
-                                MinVer = p_Options.MinVer < l_Symbol.MinVer ? p_Options.MinVer : l_Symbol.MinVer, // TODO: Sanity Check
-                                ReturnValueType = s_Parser.ReturnType,
-                                ReturnValueDescription = string.Empty,
-                                Arguments = new List<SharedObjectSymbolFunctionArgument>()
-                            };
-                            
-                            foreach (var l_Arg in s_Parser.Arguments)
-                                s_FunctionSymbol.Arguments.Add(new SharedObjectSymbolFunctionArgument
-                                {
-                                    ValueType = l_Arg.Type,
-                                    Name = l_Arg.Name
-                                });
-
-                            l_Library.Symbols[s_SymbolIndex] = s_FunctionSymbol;
-                            s_HasUpdated = true;
-                        }
-
-                        if (s_HasUpdated)
-                            break;
-                    }
                 }
             }
-
+            
             if (!s_HasUpdated)
             {
                 Console.WriteLine($"could not find or update symbol ({p_Options.Id}) ({p_Options.Symbol}).");

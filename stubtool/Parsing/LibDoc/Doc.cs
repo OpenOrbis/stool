@@ -8,6 +8,12 @@ namespace stubtool.Parsing.LibDoc
     internal class Doc
     {
         /// <summary>
+        /// Name of this shared object
+        /// </summary>
+        [JsonPropertyName("shared_object_name")]
+        public string SharedObjectName { get; set; } = string.Empty;
+
+        /// <summary>
         /// The list of shared object names (or shared objects that are imported into this library)
         /// </summary>
         [JsonPropertyName("shared_object_names")]

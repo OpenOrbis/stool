@@ -30,7 +30,7 @@ namespace stubtool.Generating
         /// <summary>
         /// The current list of shareed objects to generate from
         /// </summary>
-        protected readonly IEnumerable<SharedObject> SharedObjects;
+        protected readonly IEnumerable<SharedObjectModule> SharedObjects;
 
         /// <summary>
         /// Constructor for StubGenerator
@@ -38,7 +38,7 @@ namespace stubtool.Generating
         /// <param name="p_Objects">The enumerable of objects to generate assembly stubs from</param>
         /// <param name="p_OutputPath">The output path to place all of the generated stubs</param>
         /// <param name="p_Quiet">Should this be a quiet process or verbose</param>
-        public StubGenerator(IEnumerable<SharedObject> p_Objects, string p_OutputPath, bool p_Quiet = false)
+        public StubGenerator(IEnumerable<SharedObjectModule> p_Objects, string p_OutputPath, bool p_Quiet = false)
         {
             OutputPath = p_OutputPath;
             Quiet = p_Quiet;
@@ -48,12 +48,6 @@ namespace stubtool.Generating
         public bool Generate()
         {
             throw new NotImplementedException();
-        }
-
-        private void GenerateSharedObject(SharedObject p_SharedObject)
-        {
-            foreach (var s_Module in p_SharedObject.Modules)
-                GenereateSharedObjectModule(s_Module);
         }
 
         private void GenereateSharedObjectModule(SharedObjectModule p_Module)

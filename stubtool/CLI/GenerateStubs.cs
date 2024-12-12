@@ -50,7 +50,7 @@ namespace stubtool.CLI
             }
 
             // Read in all of our shared objects
-            var s_SharedObjects = JsonSerializer.Deserialize<SharedObject[]>(s_JsonContents, Utils.SerializerOptions);
+            var s_SharedObjects = JsonSerializer.Deserialize<SharedObjectModule[]>(s_JsonContents, Utils.SerializerOptions);
             if (s_SharedObjects is null)
             {
                 Console.WriteLine($"");

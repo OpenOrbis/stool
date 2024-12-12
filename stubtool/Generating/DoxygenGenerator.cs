@@ -25,7 +25,7 @@ namespace stubtool.Generating
         /// <summary>
         /// The current list of shared objects to generate
         /// </summary>
-        protected readonly IEnumerable<SharedObject> SharedObjects;
+        protected readonly IEnumerable<SharedObjectModule> SharedObjects;
 
         /// <summary>
         /// Constructor for this class
@@ -33,7 +33,7 @@ namespace stubtool.Generating
         /// <param name="p_Objects">The enumerable of objects to generate doxygen headers for</param>
         /// <param name="p_OutputPath">The output path to place all of these headers</param>
         /// <param name="p_Quiet">Should this be a quiet process or verbose</param>
-        public DoxygenGenerator(IEnumerable<SharedObject> p_Objects, string p_OutputPath, bool p_Quiet = false) 
+        public DoxygenGenerator(IEnumerable<SharedObjectModule> p_Objects, string p_OutputPath, bool p_Quiet = false) 
         {
             SharedObjects = p_Objects;
             OutputPath = p_OutputPath;
@@ -56,7 +56,7 @@ namespace stubtool.Generating
 
             foreach (var l_SharedObject in SharedObjects)
             {
-                GenSharedObject(l_SharedObject);
+                GenSharedObjectModule(l_SharedObject);
             }
 
             Console.WriteLine($"Finished generating headers located: ({OutputPath}).");
@@ -66,16 +66,6 @@ namespace stubtool.Generating
         private string GetHeaderPath(string p_SharedObjectName)
         {
             return Path.Combine(OutputPath, p_SharedObjectName.ToLower().Replace(".sprx", string.Empty).Replace(".prx", string.Empty).Replace(".sdll", string.Empty).Replace(".dll", string.Empty)) + ".h";
-        }
-
-        private void GenSharedObject(SharedObject p_Object)
-        {
-            // Iterate over each of the modules in a shared object file
-            foreach (var s_Module in p_Object.Modules)
-            {
-                GenSharedObjectModule(s_Module);
-            }
-
         }
 
         private void GenSharedObjectModule(SharedObjectModule p_Module)

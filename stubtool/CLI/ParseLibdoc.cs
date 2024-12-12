@@ -73,7 +73,7 @@ namespace stubtool.CLI
                 Console.WriteLine($"Discovered {s_JsonFilesList.Length} json files.");
 
             // Hold our updated intermediate format
-            var s_SharedObjects = new List<SharedObject>();
+            var s_SharedObjects = new List<SharedObjectModule>();
 
             // Iterate through all of the ps4libdoc json files
             foreach (var l_JsonPath in s_JsonFilesList)
@@ -100,13 +100,6 @@ namespace stubtool.CLI
                     foreach (var l_ObjectName in l_LibDoc.SharedObjectNames)
                         Console.WriteLine($"\t{l_ObjectName}");
                 }
-
-                // Create a new shared object representation
-                var l_SharedObject = new SharedObject
-                {
-                    SharedObjectNames = l_LibDoc.SharedObjectNames,
-                    Name = Path.GetFileNameWithoutExtension(l_JsonPath),
-                };
 
                 // Iterate through each of the modules
                 foreach (var l_Module in l_LibDoc.Modules)
@@ -180,12 +173,9 @@ namespace stubtool.CLI
                         l_SharedObjectModule.Libraries.Add(l_SharedObjectLibrary);
                     }
 
-                    // Add this module to our shared object
-                    l_SharedObject.Modules.Add(l_SharedObjectModule);
+                    // Add this shared object to our list
+                    s_SharedObjects.Add(l_SharedObjectModule);
                 }
-
-                // Add this shared object to our list
-                s_SharedObjects.Add(l_SharedObject);
             }
 
             if (!p_Options.Quiet)
