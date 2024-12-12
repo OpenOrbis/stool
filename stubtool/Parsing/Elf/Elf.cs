@@ -21,15 +21,25 @@ namespace stubtool.Parsing
         /// Reader for elf
         /// </summary>
         public BinaryReader Reader { get; protected set; }
-
-        public List<string> StringTable { get; protected set; } = new List<string>();
         
+        /// <summary>
+        /// Filename of this elf
+        /// </summary>
         public string FileName {get; protected set;} = string.Empty;
 
-        public byte[] Fingerprint { get; protected set; } = new byte[0x18];
+        /// <summary>
+        /// Sce Fingerprint
+        /// </summary>
+        public byte[] Fingerprint { get; protected set; } = new byte[c_FingerprintLength];
 
+        /// <summary>
+        /// Module name
+        /// </summary>
         public string ModuleName { get; protected set; } = string.Empty;
 
+        /// <summary>
+        /// List of symbols
+        /// </summary>
         public List<Elf64_Sym> Symbols { get; protected set; } = new List<Elf64_Sym>();
 
         /// <summary>
@@ -47,12 +57,34 @@ namespace stubtool.Parsing
         public const ushort c_ET_SCE_DYNAMIC = 0xFE18;
         public const ushort c_ET_SCE_EXEC = 0xFE00;
         public const string c_EncodeSet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-";
+        public const int c_FingerprintLength = 0x18;
 #endregion
 
+        // String table data from elf
         protected byte[] m_StringTableData;
-        protected byte[] m_DynlibData;
-        protected byte[] m_SymTableData;
+        protected ulong m_StringTableOffset;
+        protected ulong m_StringTableSize;
 
+        // Dynlib data
+        protected byte[] m_DynlibData;
+        protected ulong m_DynlibOffset;
+        protected ulong m_DynlibSize;
+        // The start of the dynlib data after the fingerprint
+        protected long m_DynlibDataStart;
+
+        // Symbol table data
+        protected byte[] m_SymTableData;
+        protected ulong m_SymTableOffset;
+        protected ulong m_SymTableSize;
+
+        // Hash offsets
+        protected ulong m_HashOffset;
+        protected ulong m_HashTableSize;
+
+        // Global Offset Table
+        protected ulong m_GOTPLTSize;
+
+        // Dictionary for nid->names
         protected Dictionary<string, string> m_KnownNids = new Dictionary<string, string>();
 
         public struct DynlibIndex
@@ -105,7 +137,7 @@ namespace stubtool.Parsing
         /// Check to see if this a valid orbis elf or library
         /// </summary>
         /// <returns></returns>
-        bool IsValid()
+        public bool IsValid()
         {
             if (Elf is null)
                 return false;
@@ -189,97 +221,84 @@ namespace stubtool.Parsing
         /// <param name="p_Dynamic">Dynamic segment</param>
         private void ParseDynamic(ISegment p_Dynamic)
         {
-            ulong s_StringTableOffset = 0;
-            ulong s_StringTableSize = 0;
+            // Open up a binary reader to our dynamic segment
+            using var s_DynamicReader = new BinaryReader(new MemoryStream(p_Dynamic.GetFileContents()));
 
-            ulong s_SymTableOffset = 0;
-            ulong s_SymTableSize = 0;
-
-            var s_Hash = (ulong)0;
-            var s_HashTableSize = (ulong)0;
-            var s_Got = (ulong)0;
-
-            // This is the offset after the fingerprint (0x18)
-            var s_DynlibDataStart = (long)0;
-
-            using (var s_DynamicReader = new BinaryReader(new MemoryStream(p_Dynamic.GetFileContents())))
+            // Iterate over all of the dynamic segment data
+            do
             {
-                // Iterate over all of the dynamic segment data
-                do
+                // Bounds check to ensure that we are still within the dynamic segment data
+                if (s_DynamicReader.BaseStream.Position + Elf64_Dyn.c_Elf64_DynSize >= s_DynamicReader.BaseStream.Length)
+                    break;
+
+                // Read the Elf64_Dyn entry
+                var l_Dyn = new Elf64_Dyn(s_DynamicReader);
+
+                // Get the Elf64_Dyn tag
+                var l_Tag = (DynamicType)l_Dyn.Tag;
+
+                // Depending on the tag, we will have different outcomes
+                switch (l_Tag)
                 {
-                    // Bounds check to ensure that we are still within the dynamic segment data
-                    if (s_DynamicReader.BaseStream.Position + Elf64_Dyn.c_Elf64_DynSize >= s_DynamicReader.BaseStream.Length)
+                    case 0: // DT_NULL
                         break;
-
-                    // Read the Elf64_Dyn entry
-                    var l_Dyn = new Elf64_Dyn(s_DynamicReader);
-
-                    // Get the Elf64_Dyn tag
-                    var l_Tag = (DynamicType)l_Dyn.Tag;
-
-                    // Depending on the tag, we will have different outcomes
-                    switch (l_Tag)
-                    {
-                        case 0: // DT_NULL
-                            break;
-                        case DynamicType.DT_SCE_FINGERPRINT:
-                            DynlibFingerprint.Add(ParseValue(l_Dyn.ValPtr));
-                            break;
-                        case DynamicType.DT_SCE_FILENAME:
-                            DynlibFilename.Add(ParseValue(l_Dyn.ValPtr));
-                            break;
-                        case DynamicType.DT_SCE_MODULE_INFO:
-                            DynlibModuleInfo.Add(ParseValue(l_Dyn.ValPtr));
-                            break;
-                        case DynamicType.DT_SCE_NEEDED_MODULE:
-                            DynlibNeededModules.Add(ParseValue(l_Dyn.ValPtr));
-                            break;
-                        case DynamicType.DT_SCE_MODULE_ATTR:
-                            DynlibModuleAttributes.Add(ParseValue(l_Dyn.ValPtr));
-                            break;
-                        case DynamicType.DT_SCE_EXPORT_LIB:
-                            DynlibExportLibraries.Add(ParseValue(l_Dyn.ValPtr));
-                            break;
-                        case DynamicType.DT_SCE_IMPORT_LIB:
-                            DynlibImportLibraries.Add(ParseValue(l_Dyn.ValPtr));
-                            break;
-                        case DynamicType.DT_SCE_EXPORT_LIB_ATTR:
-                            DynlibExportLibraryAttributes.Add(ParseValue(l_Dyn.ValPtr));
-                            break;
-                        case DynamicType.DT_SCE_IMPORT_LIB_ATTR:
-                            DynlibImportLibraryAttributes.Add(ParseValue(l_Dyn.ValPtr));
-                            break;
-                        case DynamicType.DT_SCE_STUB_MODULE_NAME:
-                            DynlibStubModuleName.Add(ParseValue(l_Dyn.ValPtr));
-                            break;
-                        case DynamicType.DT_SCE_STUB_MODULE_VER:
-                            break;
-                        case DynamicType.DT_SCE_HASH:
-                            s_Hash = l_Dyn.ValPtr;
-                            break;
-                        case DynamicType.DT_SCE_HASHSZ:
-                            s_HashTableSize = l_Dyn.ValPtr;
-                            break;
-                        case DynamicType.DT_SCE_PLTGOT:
-                            s_Got = l_Dyn.ValPtr;
-                            break;
-                        case DynamicType.DT_SCE_STRTAB:
-                            s_StringTableOffset = l_Dyn.ValPtr;
-                            break;
-                        case DynamicType.DT_SCE_STRSZ:
-                            s_StringTableSize = l_Dyn.ValPtr;
-                            break;
-                        case DynamicType.DT_SCE_SYMTAB:
-                            s_SymTableOffset = l_Dyn.ValPtr;
-                            break;
-                        case DynamicType.DT_SCE_SYMTABSZ:
-                            s_SymTableSize = l_Dyn.ValPtr;
-                            break;
-                        default:
-                            continue;
-                    }
-                } while (true);
-            }
+                    case DynamicType.DT_SCE_FINGERPRINT:
+                        DynlibFingerprint.Add(ParseValue(l_Dyn.ValPtr));
+                        break;
+                    case DynamicType.DT_SCE_FILENAME:
+                        DynlibFilename.Add(ParseValue(l_Dyn.ValPtr));
+                        break;
+                    case DynamicType.DT_SCE_MODULE_INFO:
+                        DynlibModuleInfo.Add(ParseValue(l_Dyn.ValPtr));
+                        break;
+                    case DynamicType.DT_SCE_NEEDED_MODULE:
+                        DynlibNeededModules.Add(ParseValue(l_Dyn.ValPtr));
+                        break;
+                    case DynamicType.DT_SCE_MODULE_ATTR:
+                        DynlibModuleAttributes.Add(ParseValue(l_Dyn.ValPtr));
+                        break;
+                    case DynamicType.DT_SCE_EXPORT_LIB:
+                        DynlibExportLibraries.Add(ParseValue(l_Dyn.ValPtr));
+                        break;
+                    case DynamicType.DT_SCE_IMPORT_LIB:
+                        DynlibImportLibraries.Add(ParseValue(l_Dyn.ValPtr));
+                        break;
+                    case DynamicType.DT_SCE_EXPORT_LIB_ATTR:
+                        DynlibExportLibraryAttributes.Add(ParseValue(l_Dyn.ValPtr));
+                        break;
+                    case DynamicType.DT_SCE_IMPORT_LIB_ATTR:
+                        DynlibImportLibraryAttributes.Add(ParseValue(l_Dyn.ValPtr));
+                        break;
+                    case DynamicType.DT_SCE_STUB_MODULE_NAME:
+                        DynlibStubModuleName.Add(ParseValue(l_Dyn.ValPtr));
+                        break;
+                    case DynamicType.DT_SCE_STUB_MODULE_VER:
+                        break;
+                    case DynamicType.DT_SCE_HASH:
+                        m_HashOffset = l_Dyn.ValPtr;
+                        break;
+                    case DynamicType.DT_SCE_HASHSZ:
+                        m_HashTableSize = l_Dyn.ValPtr;
+                        break;
+                    case DynamicType.DT_SCE_PLTGOT:
+                        m_GOTPLTSize = l_Dyn.ValPtr;
+                        break;
+                    case DynamicType.DT_SCE_STRTAB:
+                        m_StringTableOffset = l_Dyn.ValPtr;
+                        break;
+                    case DynamicType.DT_SCE_STRSZ:
+                        m_StringTableSize = l_Dyn.ValPtr;
+                        break;
+                    case DynamicType.DT_SCE_SYMTAB:
+                        m_SymTableOffset = l_Dyn.ValPtr;
+                        break;
+                    case DynamicType.DT_SCE_SYMTABSZ:
+                        m_SymTableSize = l_Dyn.ValPtr;
+                        break;
+                    default:
+                        continue;
+                }
+            } while (true);
 
             // Open a new reader to dynlib data
             using var s_DynlibReader = new BinaryReader(new MemoryStream(m_DynlibData));
@@ -300,7 +319,7 @@ namespace stubtool.Parsing
                 // Read the fingerprint out
                 Fingerprint = s_DynlibReader.ReadBytes(0x18);
 
-                s_DynlibDataStart = s_DynlibReader.BaseStream.Position;
+                m_DynlibDataStart = s_DynlibReader.BaseStream.Position;
             }
             
             // Validate that we have any filename data
@@ -314,7 +333,7 @@ namespace stubtool.Parsing
                     throw new Exception("filename offset is out of bounds.");
                 
                 // Seek to position
-                s_DynlibReader.Seek(s_FileNameOffset + s_DynlibDataStart, SeekOrigin.Begin);
+                s_DynlibReader.Seek(s_FileNameOffset + m_DynlibDataStart, SeekOrigin.Begin);
 
                 // Read out the filename
                 FileName = s_DynlibReader.ReadNullTerminatedString();
@@ -330,7 +349,7 @@ namespace stubtool.Parsing
                     throw new Exception("export library offset is out of bounds.");
                 
                 // Seek to position
-                s_DynlibReader.Seek(s_DynlibDataStart + s_Offset, SeekOrigin.Begin);
+                s_DynlibReader.Seek(m_DynlibDataStart + s_Offset, SeekOrigin.Begin);
 
                 // Read out the name
                 var s_Name = s_DynlibReader.ReadNullTerminatedString();
@@ -371,7 +390,7 @@ namespace stubtool.Parsing
                     throw new Exception("export library offset is out of bounds.");
                 
                 // Seek to position
-                s_DynlibReader.Seek(s_DynlibDataStart + s_Offset, SeekOrigin.Begin);
+                s_DynlibReader.Seek(m_DynlibDataStart + s_Offset, SeekOrigin.Begin);
 
                 // Read out the name
                 var s_Name = s_DynlibReader.ReadNullTerminatedString();
@@ -412,7 +431,7 @@ namespace stubtool.Parsing
                     throw new Exception("export library offset is out of bounds.");
                 
                 // Seek to position
-                s_DynlibReader.Seek(s_DynlibDataStart + s_Offset, SeekOrigin.Begin);
+                s_DynlibReader.Seek(m_DynlibDataStart + s_Offset, SeekOrigin.Begin);
 
                 // Read out the name
                 var s_Name = s_DynlibReader.ReadNullTerminatedString();
@@ -430,7 +449,7 @@ namespace stubtool.Parsing
                     throw new Exception("export library offset is out of bounds.");
                 
                 // Seek to position
-                s_DynlibReader.Seek(s_DynlibDataStart + s_Offset, SeekOrigin.Begin);
+                s_DynlibReader.Seek(m_DynlibDataStart + s_Offset, SeekOrigin.Begin);
 
                 // Read out the name
                 var s_Name = s_DynlibReader.ReadNullTerminatedString();
@@ -443,23 +462,23 @@ namespace stubtool.Parsing
             }
 
             // Parse out the string table
-            if (s_StringTableOffset != 0 && s_StringTableSize != 0)
+            if (m_StringTableOffset != 0 && m_StringTableSize != 0)
             {
-                s_DynlibReader.Seek((long)s_StringTableOffset, SeekOrigin.Begin);
+                s_DynlibReader.Seek((long)m_StringTableOffset, SeekOrigin.Begin);
 
-                m_StringTableData = s_DynlibReader.ReadBytes((int)s_StringTableSize);
+                m_StringTableData = s_DynlibReader.ReadBytes((int)m_StringTableSize);
             }
 
             using var s_StringTableReader = new BinaryReader(new MemoryStream(m_StringTableData));
 
             // Parse out the symbol tables
-            if (s_SymTableOffset != 0 && s_SymTableSize != 0)
+            if (m_SymTableOffset != 0 && m_SymTableSize != 0)
             {
-                s_DynlibReader.Seek((long)s_SymTableOffset, SeekOrigin.Begin);
-                m_SymTableData = s_DynlibReader.ReadBytes((int)s_SymTableSize);
+                s_DynlibReader.Seek((long)m_SymTableOffset, SeekOrigin.Begin);
+                m_SymTableData = s_DynlibReader.ReadBytes((int)m_SymTableSize);
 
                 // Iterate over all of the Elf64_Sym(bols)
-                var s_SymbolCount = s_SymTableSize / Elf64_Sym.c_Elf64_SymSize;
+                var s_SymbolCount = m_SymTableSize / Elf64_Sym.c_Elf64_SymSize;
 
                 // Create a new symbol table reader
                 using (var s_SymTabReader = new BinaryReader(new MemoryStream(m_SymTableData)))

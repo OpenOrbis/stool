@@ -1,5 +1,4 @@
 ﻿using CommandLine;
-using stubtool.Parsing;
 using stubtool.Parsing.LibDoc;
 using stubtool.Stubs;
 using System.Management.Automation;
@@ -11,7 +10,6 @@ namespace stubtool.CLI
     /// These are the options that can be used to parse ps4libdoc
     /// </summary>
     [Verb("parse-libdoc", HelpText = "Parses ps4libdoc documentation")]
-
     internal class ParseLibdocOptions : CommonOptions
     {
         /// <summary>
@@ -23,7 +21,6 @@ namespace stubtool.CLI
         /// <summary>
         /// The semver version number (ex: 9.00, 5.05, 1.76)
         /// </summary>
-
         [Option('v', "version", HelpText = "Firmware version in semver format (ex: 9.00)", Default = "0.00")]
         public string Version { get; set; } = string.Empty;
     }
