@@ -90,8 +90,8 @@ namespace stubtool.CLI
             foreach (var s_FilePath in s_FilesList)
             {
                 // TODO: Remove when we want all binaries
-                if (!s_FilePath.Contains("libSceBgft"))
-                    continue;
+                //if (!s_FilePath.Contains("libSceBgft"))
+                //    continue;
 
                 // Create a new parser
                 var s_Parser = new ElfParser(s_FilePath, p_Options.LibraryNamesFile);
