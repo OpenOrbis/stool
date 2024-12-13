@@ -21,6 +21,11 @@
         Data,
 
         /// <summary>
+        /// The current symbol is a TLS type
+        /// </summary>
+        Tls,
+
+        /// <summary>
         /// Total count of SharedObjectType
         /// </summary>
         COUNT

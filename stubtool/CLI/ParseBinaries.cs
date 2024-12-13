@@ -90,7 +90,7 @@ namespace stubtool.CLI
             foreach (var s_FilePath in s_FilesList)
             {
                 // TODO: Remove when we want all binaries
-                //if (!s_FilePath.Contains("libSceBgft"))
+                //if (!s_FilePath.Contains("libSceMarlin"))
                 //    continue;
 
                 // Create a new parser
@@ -127,15 +127,25 @@ namespace stubtool.CLI
                 // Iterate over all of the symbols
                 foreach (var s_Symbol in s_Parser.Symbols)
                 {
+                    if (s_Symbol.SymType == Parsing.Elf.SymbolType.STT_NOTYPE ||
+                        s_Symbol.SymType == Parsing.Elf.SymbolType.STT_SECTION ||
+                        s_Symbol.SymType == (Parsing.Elf.SymbolType)0xB /* module_start */)
+                        continue;
+
                     // Get the exported module
                     var s_ExportedModule = s_Parser.ExportLibraries.FirstOrDefault(p_ExportLibrary => p_ExportLibrary.Id == s_Symbol.LibraryId);
                     
                     // Validate the exported module
                     if (s_ExportedModule is null)
                     {
-                        // ngl, I don't think this should happen, but we will echo out a error just in case
-                        if (!p_Options.Quiet)
-                            Console.WriteLine($"ERROR: was not able to find symbol (nid: {s_Symbol.NidString}, name: {s_Symbol.NameString}) export library ({s_Parser.FileName}).");
+                        // Check to see if this symbol came from an import library
+                        var s_ImportLibrary = s_Parser.ImportLibraries.FirstOrDefault(p_ImportLibrary => p_ImportLibrary.Id == s_Symbol.LibraryId);
+                        if (s_ImportLibrary is null)
+                        {
+                            // ngl, I don't think this should happen, but we will echo out a error just in case
+                            if (!p_Options.Quiet)
+                                Console.WriteLine($"ERROR: was not able to find symbol (nid: {s_Symbol.NidString}, name: {s_Symbol.NameString}) export library ({s_Parser.FileName}).");
+                        }
                         continue;
                     }
 
@@ -183,6 +193,19 @@ namespace stubtool.CLI
                                 Name = (string.IsNullOrWhiteSpace(s_Symbol.NameString) ? s_Symbol.NidString : s_Symbol.NameString),
                                 SymbolType = SharedObjectSymbolType.Data,
                                 ValueType = "char",
+                                Description = (s_Symbol.Size != 0 ? $"Size: {s_Symbol.Size}" : string.Empty)
+                            });
+                            break;
+                        case Parsing.Elf.SymbolType.STT_TLS:
+                            // TODO: idk wtf to do with this shit lmao
+                            s_SharedObjectLibrary.Symbols.Add(new SharedObjectSymbolTls
+                            {
+                                EncodedId = s_Symbol.NidString,
+                                MinVer = s_FirmwareVersion,
+                                MaxVer = s_FirmwareVersion,
+                                Name = (string.IsNullOrWhiteSpace(s_Symbol.NameString) ? s_Symbol.NidString : s_Symbol.NameString),
+                                SymbolType = SharedObjectSymbolType.Tls,
+                                Description = (s_Symbol.Size != 0 ? $"Size: {s_Symbol.Size}" : string.Empty)
                             });
                             break;
                         default:

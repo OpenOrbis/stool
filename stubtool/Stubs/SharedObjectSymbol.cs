@@ -114,4 +114,10 @@ namespace stubtool.Stubs
         /// </summary>
         public string ValueType { get; set; } = string.Empty;
     }
+
+    [JsonDerivedType(typeof(SharedObjectSymbolTls), "symbol_tls")]
+    internal class SharedObjectSymbolTls : SharedObjectSymbol
+    {
+
+    }
 }

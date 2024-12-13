@@ -415,7 +415,7 @@ namespace stubtool.Parsing
 
                 var s_Value = l_ImportLibraryAttribute.Offset;
 
-                var s_Found = ImportLibraries.FirstOrDefault(p_ExportLibrary => p_ExportLibrary.Id == s_Id);
+                var s_Found = ImportLibraries.FirstOrDefault(p_ImportLibrary => p_ImportLibrary.Id == s_Id);
                 if (s_Found == null)
                     throw new Exception("could not find export library for this attribute.");
                 
@@ -423,6 +423,10 @@ namespace stubtool.Parsing
             }
 
             // Read the module information
+#if DEBUG
+            if (DynlibModuleInfo.Count > 1)
+                throw new Exception("investigate this");
+#endif
             foreach (var l_ModuleInfo in DynlibModuleInfo)
             {
                 var s_Offset = l_ModuleInfo.Offset;
@@ -442,23 +446,34 @@ namespace stubtool.Parsing
             // Read the required needed modules
             foreach (var l_NeededModule in DynlibNeededModules)
             {
-                var s_Id = l_NeededModule.Id;
-                var s_Offset = l_NeededModule.Offset;
+                // TODO: I need to figure out how the module ids are mapped out
+                // because idk wtf is going on here.
+                // In specters documentation it says, don't assume -1, which I verified is tru
+                // so how the fuck do you figure this shit out?
 
-                if (s_Offset >= m_DynlibData.Length)
-                    throw new Exception("export library offset is out of bounds.");
+                //var s_Id = l_NeededModule.Id;
+                //var s_Offset = l_NeededModule.Offset;
+
+                //if (s_Id < 0)
+                //    throw new Exception();
+
+                //if (s_Offset >= m_DynlibData.Length)
+                //    throw new Exception("export library offset is out of bounds.");
+
+                //// Seek to position
+                //s_DynlibReader.Seek(m_DynlibDataStart + s_Offset, SeekOrigin.Begin);
+
+                //// Read out the name
+                //var s_Name = s_DynlibReader.ReadNullTerminatedString();
+
+                //var s_Import = ImportLibraries.FirstOrDefault(p_ImportLibrary => p_ImportLibrary.Id == s_Id - 1);
+                //if (s_Import == null)
+                //    throw new Exception("could not find needed import.");
+
+                //if (s_Import.Name != s_Name)
+                //    throw new Exception("investigate this");
                 
-                // Seek to position
-                s_DynlibReader.Seek(m_DynlibDataStart + s_Offset, SeekOrigin.Begin);
-
-                // Read out the name
-                var s_Name = s_DynlibReader.ReadNullTerminatedString();
-
-                var s_Import = ImportLibraries.FirstOrDefault(p_ImportLibrary => p_ImportLibrary.Name == s_Name);
-                if (s_Import == null)
-                    throw new Exception("could not find needed import.");
-                
-                s_Import.Needed = true;
+                //s_Import.Needed = true;
             }
 
             // Parse out the string table
@@ -571,25 +586,28 @@ namespace stubtool.Parsing
             if (Elf is null)
                 return;
 
-            // Hold our param data
-            byte[] s_ParamData;
+            // TODO: Figure out if this is actually needed
+#if DEBUG
+            //// Hold our param data
+            //byte[] s_ParamData;
 
-            // Attempt to get the sceprocparam
-            ISegment? s_Params = Elf.Segments.FirstOrDefault(p_Segment => p_Segment.Type == (SegmentType)ProgramType.PT_SCE_PROCPARAM);
+            //// Attempt to get the sceprocparam
+            //ISegment? s_Params = Elf.Segments.FirstOrDefault(p_Segment => p_Segment.Type == (SegmentType)ProgramType.PT_SCE_PROCPARAM);
 
-            // If this isn't a proc, but a prx try and get the module params
-            if (s_Params == null)
-                s_Params = Elf.Segments.FirstOrDefault(p_Segment => p_Segment.Type == (SegmentType)ProgramType.PT_SCE_MODULE_PARAM);
+            //// If this isn't a proc, but a prx try and get the module params
+            //if (s_Params == null)
+            //    s_Params = Elf.Segments.FirstOrDefault(p_Segment => p_Segment.Type == (SegmentType)ProgramType.PT_SCE_MODULE_PARAM);
 
-            // Check to see if we have *any* params
-            if (s_Params == null)
-            {
-                Console.WriteLine("Could not find proc or module params.");
-                return;
-            }
+            //// Check to see if we have *any* params
+            //if (s_Params == null)
+            //{
+            //    Console.WriteLine("Could not find proc or module params.");
+            //    return;
+            //}
 
-            // Get the data of the params
-            s_ParamData = s_Params.GetFileContents();
+            //// Get the data of the params
+            //s_ParamData = s_Params.GetFileContents();
+#endif
 
             // Get the read only relocations
             var s_Relro = Elf.Segments.FirstOrDefault(p_Segment => p_Segment.Type == (SegmentType)ProgramType.PT_SCE_RELRO);
