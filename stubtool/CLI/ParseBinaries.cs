@@ -1,6 +1,7 @@
 using CommandLine;
 using stubtool.Parsing;
 using stubtool.Stubs;
+using System.Text.Json;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace stubtool.CLI
@@ -16,6 +17,12 @@ namespace stubtool.CLI
         /// </summary>
         [Option('i', "input", Required = true, HelpText = "Input directory where all binaries are")]
         public string InputDirectory { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Output json file
+        /// </summary>
+        [Option('o', "output", Required = true, HelpText = "Output json file path")]
+        public string OutputDirectory { get; set; } = string.Empty;
 
         /// <summary>
         /// The semver version number (ex: 9.00, 5.05, 1.76)
@@ -44,6 +51,19 @@ namespace stubtool.CLI
             ".prx"
         };
 
+#if DEBUG
+        public static void RunTests(ParseBinariesOptions p_Options)
+        {
+            var s_Contents = File.ReadAllText(p_Options.OutputDirectory);
+
+            var s_Objects = JsonSerializer.Deserialize<SharedObjectModule[]>(s_Contents, Utils.SerializerOptions);
+
+            var s_Output2 = JsonSerializer.Serialize<SharedObjectModule[]>(s_Objects, Utils.SerializerOptions);
+
+            File.WriteAllText(p_Options.OutputDirectory + "2.json", s_Output2);
+        }
+#endif
+
         /// <summary>
         /// Entry point for the parse-binaries command
         /// </summary>
@@ -51,6 +71,9 @@ namespace stubtool.CLI
         /// <returns>0 on success, error otherwise</returns>
         public static int Run(ParseBinariesOptions p_Options)
         {
+            //RunTests(p_Options);
+            //return 0;
+
             // Validate that we have an input directory
             if (string.IsNullOrWhiteSpace(p_Options.InputDirectory))
             {
@@ -216,6 +239,11 @@ namespace stubtool.CLI
 
                 s_Modules.Add(s_SharedObjectModule);
             }
+
+            var s_SerializedObjects = JsonSerializer.Serialize<SharedObjectModule[]>(s_Modules.ToArray(), Utils.SerializerOptions);
+
+            File.WriteAllText(p_Options.OutputDirectory, s_SerializedObjects);
+
             return 0;
         }
     }

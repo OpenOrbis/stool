@@ -9,6 +9,7 @@ namespace stubtool.Stubs
     [JsonDerivedType(typeof(SharedObjectSymbol), typeDiscriminator: "symbol_base")]
     [JsonDerivedType(typeof(SharedObjectSymbolData), typeDiscriminator: "symbol_data")]
     [JsonDerivedType(typeof(SharedObjectSymbolFunction), typeDiscriminator: "symbol_function")]
+    [JsonDerivedType(typeof(SharedObjectSymbolTls), typeDiscriminator: "symbol_tls")]
     internal class SharedObjectSymbol
     {
         /// <summary>
