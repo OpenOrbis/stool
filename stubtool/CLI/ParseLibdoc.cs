@@ -120,7 +120,8 @@ namespace stubtool.CLI
                         // TODO: Determine if this is actually useful information
                         // or should we fill this in with the parse firmware information
                         // Version = s_FirmwareVersion
-                        Version = new SemanticVersion(l_Module.Major, l_Module.Minor)
+                        MinVersion = new SemanticVersion(l_Module.Major, l_Module.Minor),
+                        MaxVersion = new SemanticVersion(l_Module.Major, l_Module.Minor)
                     };
 
                     // Iterate each of the libraries

@@ -1,5 +1,6 @@
 ﻿using CommandLine;
 using stubtool.Stubs;
+using System.Management.Automation;
 using System.Text.Json;
 
 namespace stubtool.CLI
@@ -72,135 +73,112 @@ namespace stubtool.CLI
                     Console.WriteLine($"WARN: Output file ({p_Options.OutputFile}) will be overwritten!");
             }
 
-            // Load the original
-            var s_OriginalSharedObjects = JsonSerializer.Deserialize<SharedObjectModule[]>(File.ReadAllText(p_Options.OriginalFile), Utils.SerializerOptions);
-            if (s_OriginalSharedObjects is null)
+            // Read out the original json file
+            var s_OriginalModuleContents = File.ReadAllText(p_Options.OriginalFile);
+
+            // Deserialize the original module
+            var s_OriginalModule = JsonSerializer.Deserialize<SharedObjectModule[]>(s_OriginalModuleContents, Utils.SerializerOptions);
+            if (s_OriginalModule is null)
             {
-                Console.WriteLine($"Could not deserialize original file ({p_Options.OriginalFile}), invalid format.");
+                Console.WriteLine($"Could not deserialize ({p_Options.OriginalFile}) json.");
+                return -1;
+            }
+
+            // Read out the incoming json file
+            var s_IncomingModuleContents = File.ReadAllText(p_Options.CombiningFile);
+
+            // Read the incoming module
+            var s_IncomingModule = JsonSerializer.Deserialize<SharedObjectModule[]>(s_IncomingModuleContents, Utils.SerializerOptions);
+            if ( s_IncomingModule is null)
+            {
+                Console.WriteLine($"Could not deserialized ({p_Options.CombiningFile})");
+                return -2;
+            }
+
+            // Compare the modules
+            if (!CompareModules(s_OriginalModule[0], s_IncomingModule[0], out SharedObjectModule? s_MergedModule))
+            {
+                Console.WriteLine("Comparison canceled.");
                 return -3;
             }
 
-            // Create a new shared objects list
-            var s_NewSharedObjects = s_OriginalSharedObjects.ToList();
-
-            // Load the combining file
-            var s_CombiningSharedObjects = JsonSerializer.Deserialize<SharedObjectModule[]>(File.ReadAllText(p_Options.CombiningFile), Utils.SerializerOptions);
-            if (s_CombiningSharedObjects is null)
-            {
-                Console.WriteLine($"Could not deserialize combining file ({p_Options.CombiningFile}), invalid format.");
-                return -4;
-            }
-            
-            // NOTE: FUCK, I didn't take in account version information. Goddamnit, I need to write comparitors and some other shit.
-            var s_CommonSharedObjects = s_OriginalSharedObjects.Select(p_OrignalObject => p_OrignalObject.Name).Intersect(s_CombiningSharedObjects.Select(p_CombineObject => p_CombineObject.Name)).ToList();
-
-            // Get all removals of modules
-            var s_RemovalsFromCombine = s_OriginalSharedObjects.Select(p_OriginalObject => p_OriginalObject.Name).Except(s_CombiningSharedObjects.Select(p_CombineObject => p_CombineObject.Name)).ToList();
-            foreach (var l_Removal in s_RemovalsFromCombine)
-            {
-                if (p_Options.Prompt)
-                    Console.WriteLine($"Module {l_Removal} has been removed");
-                
-                
-            }
-
-            var s_AdditionsToCombine = s_CombiningSharedObjects.Select(p_CombineObject => p_CombineObject.Name).Except(s_OriginalSharedObjects.Select(p_OriginalObject => p_OriginalObject.Name)).ToList();
-
-            // Iterate over all of the input shared objectss
-            for (var l_CombinedSharedObjectIndex = 0; l_CombinedSharedObjectIndex < s_CombiningSharedObjects.Length; ++l_CombinedSharedObjectIndex)
-            {
-                // Get the current shared object in the combined shared object list
-                var l_CombinedSharedObject = s_CombiningSharedObjects[l_CombinedSharedObjectIndex];
-
-                // Check to see if this shared object was found in the previous
-                var l_OriginalSharedObject = s_OriginalSharedObjects.FirstOrDefault(p_OriginalSharedObject => string.Compare(p_OriginalSharedObject.Name, l_CombinedSharedObject.Name, true) == 0);
-                if (l_OriginalSharedObject is null)
-                {
-                    if (!p_Options.Quiet)
-                        Console.WriteLine($"New shared object ({l_CombinedSharedObject.Name}) found!");
-
-                    throw new NotImplementedException("Adding new modules has not been implemented yet");
-                }
-
-                // TODO: FIX THIS SHIT
-                throw new NotImplementedException();
-                
-                // This isn't needed for this tool, just a nice to have
-                if (!p_Options.Quiet)
-                {
-                    // Check to see if any of the new shared object's names are not found in the original
-                    // TODO: Fix this
-                    //if (l_CombinedSharedObject.Libraries.Any(p_Library => !l_OriginalSharedObject.SharedObjectNames.Contains(p_Name)))
-                    //    Console.WriteLine($"NOTE: Combining shared object ({l_CombinedSharedObject.Name}) has additional shared object names.");
-                    throw new NotImplementedException();
-                }
-
-
-                //foreach (var l_CombinedModule in l_CombinedSharedObject)
-                //{
-                //    var l_OriginalModule = l_OriginalSharedObject.Modules.FirstOrDefault(p_OrigModule => p_OrigModule.Name == l_CombinedModule.Name);
-                //    if (l_OriginalModule is null)
-                //    {
-                //        if (!p_Options.Quiet)
-                //            Console.WriteLine($"Could not find {l_CombinedModule.Name} in original set.");
-
-                //        continue;
-                //    }
-
-                //    // Update all of the versions to whichever is lowest
-                //    if (l_CombinedModule.Version > l_OriginalModule.Version)
-                //    {
-                //        if (!p_Options.Quiet)
-                //            Console.WriteLine($"Updating lowest fw of {l_CombinedModule.Name} to {l_OriginalModule.Version}");
-                        
-                //        l_CombinedModule.Version = l_OriginalModule.Version;
-                //    }
-
-                //    // First we will compare each of the similar libraries
-                //    foreach (var l_CombinedLibrary in l_CombinedModule.Libraries)
-                //    {
-                //        var l_OriginalLibrary = l_OriginalModule.Libraries.FirstOrDefault(p_Library => p_Library.Name == l_CombinedLibrary.Name);
-                //        if (l_OriginalLibrary is null)
-                //        {
-                //            if (!p_Options.Quiet)
-                //                Console.WriteLine($"Library {l_CombinedLibrary.Name} not found in original.");
-                            
-                //            continue;
-                //        }
-
-                //        // Update the lowest version
-                //        if (l_OriginalLibrary.SemVer < l_CombinedLibrary.SemVer)
-                //        {
-                //            if (!p_Options.Quiet)
-                //                Console.WriteLine($"Library {l_CombinedLibrary.Name} version {l_CombinedLibrary.SemVer} < {l_OriginalLibrary.SemVer} updating lowest fw.");
-                            
-                //            l_CombinedLibrary.SemVer = l_OriginalLibrary.SemVer;
-                //        }
-
-                //        if (l_CombinedLibrary.Exported != l_OriginalLibrary.Exported)
-                //        {
-                //            if (l_OriginalLibrary.Exported)
-                //                l_CombinedLibrary.Exported = true;
-                //        }
-
-                //        foreach (var l_CombinedSymbol in l_CombinedLibrary.Symbols)
-                //        {
-                //            var l_OriginalSymbol = l_OriginalLibrary.Symbols.FirstOrDefault(p_Symbol => p_Symbol.Name == l_CombinedSymbol.Name);
-                //            if (l_OriginalSymbol is null)
-                //                continue;
-                            
-                //            switch (l_CombinedSymbol)
-                //            {
-                //            case SharedObjectSymbolFunction p_Function:
-                //                break;
-                //            case SharedObjectSymbolData p_Data:
-                //                break;
-                //            }
-                //        }
-                //    }
-                //}
-            }
             return 0;
+        }
+
+        private static bool CompareModules(SharedObjectModule p_OriginalModule, SharedObjectModule p_IncomingModule, out SharedObjectModule? p_MergedModule)
+        {
+            // update-json -i "C:\Users\godiwik\source\repos\stubtool\stubtool\bin\Debug\net8.0\libraries-672.json" -c "C:\Users\godiwik\source\repos\stubtool\stubtool\bin\Debug\net8.0\libraries-672.json2.json" -o "C:\Users\godiwik\source\repos\stubtool\stubtool\bin\Debug\net8.0\merged.json"
+            p_MergedModule = null;
+
+            // Compare the module names to ensure that this was the same module
+            if (p_OriginalModule.Name != p_IncomingModule.Name)
+            {
+                Console.WriteLine($"Source Module ({p_OriginalModule.Name}) != Incoming Module ({p_IncomingModule}).");
+                return false;
+            }
+
+            // Validate the file name
+            if (p_OriginalModule.FileName != p_IncomingModule.FileName)
+            {
+                Console.WriteLine($"Source FileName ({p_OriginalModule.FileName}) != Incoming Module ({p_IncomingModule.FileName})");
+                return false;
+            }
+
+            // Create a new merged module
+            var s_MergedModule = new SharedObjectModule
+            {
+                FileName = p_IncomingModule.FileName,
+                Name = p_IncomingModule.Name,
+            };
+
+            // Set the min version to the lowest version
+            if (p_IncomingModule.MinVersion < p_OriginalModule.MinVersion)
+                s_MergedModule.MinVersion = p_IncomingModule.MinVersion;
+            else
+                s_MergedModule.MinVersion = p_OriginalModule.MinVersion;
+
+            // Set the maximum version to the highest version
+            if (p_IncomingModule.MaxVersion > p_OriginalModule.MaxVersion)
+                s_MergedModule.MaxVersion = p_IncomingModule.MaxVersion;
+            else
+                s_MergedModule.MaxVersion = p_OriginalModule.MaxVersion;
+
+
+            // I'm tired and don't know what the fuck I'm doing
+            // the long and short of what I want to do is
+            // I want to get a difference between libraries/symbols that exist in one and not the other
+            // as well as matched
+            // go through all of the matched, and update the firmware versions if they differ
+            // and then if their descriptions, types, arguments, etc differ then prompt
+            // once the prompt has been answered then add it to our merged with the specified minmax firmwares
+            // profit?
+            var s_MatchedLibraries = new List<SharedObjectLibrary>();
+            var s_NewLibraries = new List<SharedObjectLibrary>();
+            var s_RemovedLibraries = new List<SharedObjectLibrary>();
+
+            foreach (var s_Library in p_OriginalModule.Libraries)
+            {
+                var s_IncomingLibrary = p_IncomingModule.Libraries.FirstOrDefault(p_Library => p_Library.Name == s_Library.Name);
+                if (s_IncomingLibrary is null)
+                {
+                    s_RemovedLibraries.Add(s_Library);
+                    continue;
+                }
+
+                s_MatchedLibraries.Add(s_Library);
+            }
+
+            foreach (var s_Library in p_IncomingModule.Libraries)
+            {
+                var s_OriginalLibrary = p_OriginalModule.Libraries.FirstOrDefault(p_Library => p_Library.Name == s_Library.Name);
+                if (s_OriginalLibrary is null)
+                {
+                    s_NewLibraries.Add(s_Library);
+                    continue;
+                }
+            }
+
+            return true;
         }
 
         private static bool IsSymbolDefault(SharedObjectSymbol p_Symbol)

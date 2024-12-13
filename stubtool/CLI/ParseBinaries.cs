@@ -143,7 +143,8 @@ namespace stubtool.CLI
                 // Create a new stool representation of SharedObjectModule
                 var s_SharedObjectModule = new SharedObjectModule
                 {
-                    Version = new System.Management.Automation.SemanticVersion(p_Options.Version),
+                    MinVersion = new System.Management.Automation.SemanticVersion(p_Options.Version),
+                    MaxVersion = new System.Management.Automation.SemanticVersion(p_Options.Version),
                     Name = s_Parser.ModuleName,
                     FileName = Path.GetFileNameWithoutExtension(s_Parser.FileName) ?? s_Parser.ModuleName
                 };

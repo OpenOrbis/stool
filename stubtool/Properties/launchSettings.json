@@ -2,7 +2,7 @@
   "profiles": {
     "stubtool": {
       "commandName": "Project",
-      "commandLineArgs": "parse-binaries -i \"C:\\Users\\godiwik\\Documents\\_shared\\system-672\" -l \"C:\\Users\\godiwik\\Documents\\_bins\\ps4\\aerolib.csv\" -v 6.72 -o .\\libraries-672.json"
+      "commandLineArgs": "update-json -i \"C:\\Users\\godiwik\\source\\repos\\stubtool\\stubtool\\bin\\Debug\\net8.0\\system672.json\" -c \"C:\\Users\\godiwik\\source\\repos\\stubtool\\stubtool\\bin\\Debug\\net8.0\\system1100.json\" -o \"C:\\Users\\godiwik\\source\\repos\\stubtool\\stubtool\\bin\\Debug\\net8.0\\merged.json\""
     }
   }
 }

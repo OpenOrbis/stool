@@ -15,9 +15,14 @@ namespace stubtool.Stubs
         public string FileName { get; set; } = string.Empty;
 
         /// <summary>
-        /// Version of this module
+        /// Minimum version of this module
         /// </summary>
-        public SemanticVersion Version { get; set; } = c_DefaultModuleVersion;
+        public SemanticVersion MinVersion { get; set; } = c_DefaultModuleVersion;
+
+        /// <summary>
+        /// Maximum version of this module
+        /// </summary>
+        public SemanticVersion MaxVersion { get; set; } = c_DefaultModuleVersion;
 
         /// <summary>
         /// The number of libraries (so/a) that are in this module (sprx)
@@ -29,7 +34,7 @@ namespace stubtool.Stubs
 
         public override string ToString()
         {
-            return $"{FileName} ({Name}) v{Version} ({Libraries.Count}) libraries ({Libraries.Sum(p_Library => p_Library.Symbols.LongCount())}) symbols ";
+            return $"{FileName} ({Name}) v{MinVersion}-v{MaxVersion} ({Libraries.Count}) libraries ({Libraries.Sum(p_Library => p_Library.Symbols.LongCount())}) symbols ";
         }
     }
 }
