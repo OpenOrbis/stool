@@ -115,6 +115,8 @@ namespace stubtool.CLI
                     var l_SharedObjectModule = new SharedObjectModule
                     {
                         Name = l_Module.Name,
+
+                        FileName = l_Module.Name,
                         // TODO: Determine if this is actually useful information
                         // or should we fill this in with the parse firmware information
                         // Version = s_FirmwareVersion

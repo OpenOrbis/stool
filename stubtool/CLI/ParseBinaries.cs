@@ -122,6 +122,7 @@ namespace stubtool.CLI
                 {
                     Version = new System.Management.Automation.SemanticVersion(p_Options.Version),
                     Name = s_Parser.ModuleName,
+                    FileName = Path.GetFileNameWithoutExtension(s_Parser.FileName) ?? s_Parser.ModuleName
                 };
 
                 // Iterate over all of the symbols
