@@ -115,12 +115,15 @@ namespace stubtool.Parsing
         {
             ElfPath = p_ElfPath;
 
-            // Attempt to read the nid map
-            if (!ParseNidMap(p_NidMapPath))
-                Console.WriteLine("WARN: Proceeding without library map.");
-
             // Read the elf
-            Elf = ELFReader.Load(p_ElfPath);
+            try
+            {
+                Elf = ELFReader.Load(p_ElfPath);
+            }
+            catch
+            {
+                Elf = null;
+            }
 
             // Check to see if the elf is valid
             if (!IsValid())
@@ -128,6 +131,10 @@ namespace stubtool.Parsing
 
             // Open up a new binary reader to the raw elf path
             Reader = new BinaryReader(new FileStream(p_ElfPath, FileMode.Open, FileAccess.Read));
+
+            // Attempt to read the nid map
+            if (!ParseNidMap(p_NidMapPath))
+                Console.WriteLine("WARN: Proceeding without library map.");
 
             // Parse the elf
             Parse();
@@ -506,12 +513,15 @@ namespace stubtool.Parsing
 
                         // Read out the import id
                         s_StringTableReader.Seek(l_Symbol.NidIndex, SeekOrigin.Begin);
-                        l_Symbol.NidString = s_StringTableReader.ReadNullTerminatedString();
+
+                        var s_NidString = s_StringTableReader.ReadNullTerminatedString();
+
+                        l_Symbol.NidString = StripLibraryAndModuleFromNid(s_NidString);
 
                         // See if we have a human readable name from nid
                         l_Symbol.NameString = GetNameFromNid(l_Symbol.NidString);
 
-                        var s_HasLibraryAndModuleIds = GetLibraryAndModuleIdFromNid(l_Symbol.NidString, out int p_LibraryId, out int p_ModuleId);
+                        var s_HasLibraryAndModuleIds = GetLibraryAndModuleIdFromNid(s_NidString, out int p_LibraryId, out int p_ModuleId);
                         if (s_HasLibraryAndModuleIds)
                         {
                             l_Symbol.LibraryId = p_LibraryId;
@@ -548,6 +558,14 @@ namespace stubtool.Parsing
             return s_Name ?? string.Empty;
         }
 
+        private string StripLibraryAndModuleFromNid(string p_Nid)
+        {
+            var s_LibraryIndex = p_Nid.IndexOf('#');
+            if (s_LibraryIndex != -1)
+                return p_Nid.Substring(0, s_LibraryIndex);
+
+            return p_Nid;
+        }
         private bool GetLibraryAndModuleIdFromNid(string p_Nid, out int p_LibraryId, out int p_ModuleId)
         {
             p_LibraryId = -1;

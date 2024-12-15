@@ -48,7 +48,8 @@ namespace stubtool.CLI
             ".sdll",
             ".dll",
             ".sprx",
-            ".prx"
+            ".prx",
+            ".decrypted"
         };
 
 #if DEBUG
@@ -105,7 +106,7 @@ namespace stubtool.CLI
             var s_AllFilesList = Directory.GetFiles(p_Options.InputDirectory, "*.*", SearchOption.AllDirectories).ToList();
 
             // Get all files with specified extensions
-            var s_FilesList = s_AllFilesList.Where(p_FilePath => p_FilePath.ToLower().EndsWith(".sdll") || p_FilePath.ToLower().EndsWith(".dll") || p_FilePath.ToLower().EndsWith(".sprx") || p_FilePath.ToLower().EndsWith(".prx"));
+            var s_FilesList = s_AllFilesList.Where(p_FilePath => c_Extensions.Contains(Path.GetExtension(p_FilePath), StringComparer.OrdinalIgnoreCase));
 
             var s_Parsers = new List<ElfParser>();
 
