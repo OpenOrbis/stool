@@ -3,6 +3,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace stubtool
 {
@@ -94,6 +96,39 @@ namespace stubtool
         public static long Seek(this BinaryReader p_Reader, long p_Offset, SeekOrigin p_Origin)
         {
             return p_Reader.BaseStream.Seek(p_Offset, p_Origin);
+        }
+        /// <summary>
+        /// Check if clang is installed on user sys
+        /// </summary>
+        // 0 -> installed; -1 -> not installed 
+        public static bool CheckForClang()
+        {
+            try{
+                    var clangCheck = new ProcessStartInfo();
+                    clangCheck.FileName = "clang";
+                    clangCheck.Arguments = "--version";
+                    clangCheck.RedirectStandardOutput = true;
+                    clangCheck.UseShellExecute = false;
+                    clangCheck.CreateNoWindow = true;
+
+                    using var process = Process.Start(clangCheck);
+
+                    process.WaitForExit();
+
+                    var returnCode = process.ExitCode;
+                    Console.WriteLine($"Exit code: {returnCode}");
+
+                    if(returnCode != 0)
+                    {
+                        return false;
+                    }
+            }
+            catch {
+                return false;
+
+            }
+
+            return true;
         }
     }
 }
