@@ -3,6 +3,7 @@ using CommandLine;
 using System.Diagnostics;
 using System.Reflection;
 using stubtool.CLI;
+using stubtool;
 
 // Grab common information about the current program
 var s_ToolName = Assembly.GetExecutingAssembly().GetName().Name;
@@ -15,6 +16,7 @@ Console.WriteLine($"{s_ToolName} {s_ToolVersion} - {s_ToolCompanyName}");
 var s_Parser = new Parser(p_Settings =>
 {
     p_Settings.IgnoreUnknownArguments = true;
+    p_Settings.HelpWriter = Console.Out;
 });
 
 return s_Parser.ParseArguments<EncodeOptions, ParseLibdocOptions, UpdateJsonOptions, GenHeadersOptions, UpdateHeaderOptions, ParseBinariesOptions>(args).MapResult(
