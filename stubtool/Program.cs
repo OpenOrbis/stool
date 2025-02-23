@@ -19,7 +19,7 @@ var s_Parser = new Parser(p_Settings =>
     p_Settings.HelpWriter = Console.Out;
 });
 
-return s_Parser.ParseArguments<EncodeOptions, ParseLibdocOptions, UpdateJsonOptions, GenHeadersOptions, UpdateHeaderOptions, ParseBinariesOptions>(args).MapResult(
+return s_Parser.ParseArguments<EncodeOptions, ParseLibdocOptions, UpdateJsonOptions, GenHeadersOptions, UpdateHeaderOptions, ParseBinariesOptions, GenStubsOptions>(args).MapResult(
     (EncodeOptions p_Opts) => EncodeCLI.Run(p_Opts),
     (ParseLibdocOptions p_Opts) => ParseLibdocCLI.Run(p_Opts),
     (UpdateJsonOptions p_Opts) => UpdateJsonCLI.Run(p_Opts),

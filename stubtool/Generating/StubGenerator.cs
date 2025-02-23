@@ -47,7 +47,28 @@ namespace stubtool.Generating
 
         public bool Generate()
         {
-            throw new NotImplementedException();
+            /*
+                Steps:
+                    - Check for clang 
+                    - For loop to go trought p_Objects???
+                        - Create .so with clang (process class) in p_OutputPath
+            */
+
+            if(!(Utils.CheckForClang()))
+            {
+                Console.WriteLine($"[ERROR] Utils.CheckForClang() failed. Make sure clang is properly installed!");
+                return false;
+
+            }            
+
+            Console.WriteLine(SharedObjects);
+            foreach(SharedObjectModule SharedObject in SharedObjects)
+            {
+                GenereateSharedObjectModule(SharedObject);
+            }
+
+            return true;
+            //throw new NotImplementedException();
         }
 
         private void GenereateSharedObjectModule(SharedObjectModule p_Module)
@@ -109,7 +130,7 @@ $$FUNCTION_NAME$$:
                         // https://sourceware.org/binutils/docs/as/Type.html#Type
                         s_Writer.WriteLine($".type {s_Function.Name}, %function");
                         s_Writer.WriteLine($"{s_Function.Name}:");
-                        s_Writer.WriteLine($"\t.string {s_Function.EncodedId}");
+                        s_Writer.WriteLine($"\t.string \"{s_Function.EncodedId}\" ");
 
                         // TODO: Determine if this is needed
                         s_Writer.WriteLine(".align 4");
@@ -134,7 +155,7 @@ $$FUNCTION_NAME$$:
                         // TODO: Ask spec, cv, sleirs, flatz
 
                         s_Writer.WriteLine($"{s_Data.Name}:");
-                        s_Writer.WriteLine($"\t.string {s_Data.EncodedId}");
+                        s_Writer.WriteLine($"\t.string \"{s_Data.EncodedId}\" ");
 
                         // TODO: Determine if this is needed
                         s_Writer.WriteLine(".align 4");

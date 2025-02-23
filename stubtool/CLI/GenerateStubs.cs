@@ -1,6 +1,7 @@
 using CommandLine;
 using stubtool.Generating;
 using stubtool.Stubs;
+using System.Runtime.Serialization;
 using System.Text.Json;
 
 namespace stubtool.CLI
@@ -39,7 +40,16 @@ namespace stubtool.CLI
 
             if (!Directory.Exists(p_Options.Output))
             {
-                // TODO: Return, or create the directory
+                Console.WriteLine($"Directory {p_Options.Output} doesnt exist do you want to create one! [Y/N]");
+                string input = Console.ReadLine();
+
+                if(input == "Y" || input == "y"){
+                    Directory.CreateDirectory(p_Options.Output);
+                }
+                else{
+                    return -6;
+                }
+
             }
 
             var s_JsonContents = File.ReadAllText(p_Options.Input);
