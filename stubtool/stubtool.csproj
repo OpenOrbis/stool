@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Authors>OpenOrbis</Authors>
-    <Copyright>OpenOrbis 2023</Copyright>
+    <Copyright>OpenOrbis 2025</Copyright>
     <PackageProjectUrl>https://github.com/OpenOrbis/stubtool</PackageProjectUrl>
     <RepositoryUrl>https://github.com/OpenOrbis/stubtool</RepositoryUrl>
     <RepositoryType>git</RepositoryType>

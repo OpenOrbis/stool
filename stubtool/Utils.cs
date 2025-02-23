@@ -99,8 +99,7 @@ namespace stubtool
         }
         /// <summary>
         /// Check if clang is installed on user sys
-        /// </summary>
-        // 0 -> installed; -1 -> not installed 
+        /// </summary> 
         public static bool CheckForClang()
         {
             try{
