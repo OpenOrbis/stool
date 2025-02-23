@@ -40,7 +40,15 @@ namespace stubtool.CLI
 
             if (!Directory.Exists(p_Options.Output))
             {
-                // TODO: Ret
+                Console.Write($"Directory {p_Options.Output} doesnt exist do you want to create one! [Y/N] ");
+                string input = Console.ReadLine();
+
+                if(input == "Y" || input == "y"){
+                    Directory.CreateDirectory(p_Options.Output);
+                }
+                else{
+                    return -6;
+                }
             }
 
             var s_JsonContents = File.ReadAllText(p_Options.Input);
