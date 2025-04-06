@@ -153,6 +153,7 @@ namespace stubtool.CLI
                 // Iterate over all of the symbols
                 foreach (var s_Symbol in s_Parser.Symbols)
                 {
+                    Console.WriteLine(s_Symbol.NameString);
                     if (s_Symbol.SymType == Parsing.Elf.SymbolType.STT_NOTYPE ||
                         s_Symbol.SymType == Parsing.Elf.SymbolType.STT_SECTION ||
                         s_Symbol.SymType == (Parsing.Elf.SymbolType)0xB /* module_start */)
@@ -202,7 +203,7 @@ namespace stubtool.CLI
                                 EncodedId = s_Symbol.NidString,
                                 MinVer = s_FirmwareVersion,
                                 MaxVer = s_FirmwareVersion,
-                                Name = (string.IsNullOrWhiteSpace(s_Symbol.NameString) ? s_Symbol.NidString : s_Symbol.NameString),
+                                Name = (string.IsNullOrWhiteSpace(s_Symbol.NameString) ? $"oofunc_{s_ExportedModule.Name}_{Utils.StringToHex(s_Symbol.NidString)}" : s_Symbol.NameString),
                                 ReturnValueType = "void",
                                 SymbolType = SharedObjectSymbolType.Function,
                             });
@@ -216,7 +217,7 @@ namespace stubtool.CLI
                                 EncodedId = s_Symbol.NidString,
                                 MinVer = s_FirmwareVersion,
                                 MaxVer = s_FirmwareVersion,
-                                Name = (string.IsNullOrWhiteSpace(s_Symbol.NameString) ? s_Symbol.NidString : s_Symbol.NameString),
+                                Name = (string.IsNullOrWhiteSpace(s_Symbol.NameString) ? $"oofunc_{s_ExportedModule.Name}_{Utils.StringToHex(s_Symbol.NidString)}" : s_Symbol.NameString),
                                 SymbolType = SharedObjectSymbolType.Data,
                                 ValueType = "char",
                                 Description = (s_Symbol.Size != 0 ? $"Size: {s_Symbol.Size}" : string.Empty)
@@ -229,7 +230,7 @@ namespace stubtool.CLI
                                 EncodedId = s_Symbol.NidString,
                                 MinVer = s_FirmwareVersion,
                                 MaxVer = s_FirmwareVersion,
-                                Name = (string.IsNullOrWhiteSpace(s_Symbol.NameString) ? s_Symbol.NidString : s_Symbol.NameString),
+                                Name = (string.IsNullOrWhiteSpace(s_Symbol.NameString) ? $"oofunc_{s_ExportedModule.Name}_{Utils.StringToHex(s_Symbol.NidString)}" : s_Symbol.NameString),
                                 SymbolType = SharedObjectSymbolType.Tls,
                                 Description = (s_Symbol.Size != 0 ? $"Size: {s_Symbol.Size}" : string.Empty)
                             });
