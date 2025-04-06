@@ -129,5 +129,23 @@ namespace stubtool
 
             return true;
         }
+
+
+        /// <summary>
+        ///     This funtion wil covert unkown NID to hex
+        ///     so the function doesnt have syntax symbols 
+        /// </summary>
+        public static string StringToHex(string unkownNID){
+                char[] chars = unkownNID.ToCharArray();
+                StringBuilder hex = new StringBuilder(chars.Length * 2);
+
+                foreach (char c in chars)
+                {
+                    hex.AppendFormat("{0:X2}", (int)c);
+                }
+
+                return hex.ToString();
+            }
     }
+
 }
