@@ -4,7 +4,6 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 
 namespace stubtool
 {
@@ -82,70 +81,96 @@ namespace stubtool
             return s_Regex.IsMatch(p_Version);
         }
 
+        /// <summary>
+        /// Reads a null terminated string
+        /// 
+        /// Extension function to add functionality to BinaryReader
+        /// </summary>
+        /// <param name="p_Reader">BinaryReader opened to position to start reading null terminated string</param>
+        /// <returns>String that was read</returns>
         public static string ReadNullTerminatedString(this BinaryReader p_Reader)
         {
+            // Create a string to hold our final read information
             var s_String = string.Empty;
-            char x = '\0';
 
+            // Read out our string one character at a time
+            char x;
             while ((x = p_Reader.ReadChar()) != '\0')
                 s_String += x;
             
+            // Return our final string
             return s_String;
         }
 
+        /// <summary>
+        /// Seek a binary reader stream
+        /// 
+        /// Extension function to add functionality to BinaryReader
+        /// </summary>
+        /// <param name="p_Reader">BinaryReader to seek</param>
+        /// <param name="p_Offset">Offset to seek</param>
+        /// <param name="p_Origin">Origin point</param>
+        /// <returns>Position of reader</returns>
         public static long Seek(this BinaryReader p_Reader, long p_Offset, SeekOrigin p_Origin)
         {
             return p_Reader.BaseStream.Seek(p_Offset, p_Origin);
         }
+
         /// <summary>
         /// Check if clang is installed on user sys
         /// </summary> 
         public static bool CheckForClang()
         {
-            try{
-                    var clangCheck = new ProcessStartInfo();
-                    clangCheck.FileName = "clang";
-                    clangCheck.Arguments = "--version";
-                    clangCheck.RedirectStandardOutput = true;
-                    clangCheck.UseShellExecute = false;
-                    clangCheck.CreateNoWindow = true;
+            bool s_ClangInstalled = false;
 
-                    using var process = Process.Start(clangCheck);
+            try
+            {
+                // Create new process creation information
+                var s_ClangCheckStartInfo = new ProcessStartInfo()
+                {
+                    FileName = "clang",
+                    Arguments = "--version",
+                    RedirectStandardOutput = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
 
-                    process.WaitForExit();
+                // Start the process
+                using var s_ClangProcess = Process.Start(s_ClangCheckStartInfo);
 
-                    var returnCode = process.ExitCode;
-                    Console.WriteLine($"Exit code: {returnCode}");
+                // Validate process was created
+                if (s_ClangProcess is null)
+                    return s_ClangInstalled;
+                
+                // Wait for the process to close
+                s_ClangProcess.WaitForExit();
 
-                    if(returnCode != 0)
-                    {
-                        return false;
-                    }
+                // Check the return code
+                s_ClangInstalled = s_ClangProcess.ExitCode == 0;
             }
-            catch {
+            catch 
+            {
                 return false;
-
             }
 
-            return true;
+            return s_ClangInstalled;
         }
 
-
         /// <summary>
-        ///     This funtion wil covert unkown NID to hex
-        ///     so the function doesnt have syntax symbols 
+        /// This funtion will convert unknown NID to hex so the function doesnt have syntax symbols 
         /// </summary>
-        public static string StringToHex(string unkownNID){
-                char[] chars = unkownNID.ToCharArray();
-                StringBuilder hex = new StringBuilder(chars.Length * 2);
+        /// <param name="p_UnknownNID">Unknown Import ID</param>
+        /// <returns>Hex String</returns>
+        public static string StringToHex(string p_UnknownNID)
+        {
+            var s_Chars = p_UnknownNID.ToCharArray();
+            var s_Hex = new StringBuilder(s_Chars.Length * 2);
 
-                foreach (char c in chars)
-                {
-                    hex.AppendFormat("{0:X2}", (int)c);
-                }
+            foreach (char s_Char in s_Chars)
+                s_Hex.AppendFormat("{0:X2}", (int)s_Char);
 
-                return hex.ToString();
-            }
+            return s_Hex.ToString();
+        }
     }
 
 }

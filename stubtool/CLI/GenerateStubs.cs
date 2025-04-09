@@ -1,7 +1,6 @@
 using CommandLine;
 using stubtool.Generating;
 using stubtool.Stubs;
-using System.Runtime.Serialization;
 using System.Text.Json;
 
 namespace stubtool.CLI
@@ -20,6 +19,12 @@ namespace stubtool.CLI
         /// </summary>
         [Option('o', "output", Required = true, HelpText = "Output directory to place stubs")]
         public string Output { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Create directory if it does not exist
+        /// </summary>
+        [Option('c', "create-directory", Default = true, HelpText = "Create output directory if it does not exist")]
+        public bool CreateDirectory { get; set; } = true;
     }
 
     internal static class GenStubsCLI
@@ -32,31 +37,26 @@ namespace stubtool.CLI
                 return -1;
             }
 
-            if (string.IsNullOrWhiteSpace (p_Options.Output))
+            if (string.IsNullOrWhiteSpace(p_Options.Output))
             {
                 Console.WriteLine("Invalid output directory specified.");
                 return -2;
             }
 
-            if (!Directory.Exists(p_Options.Output))
+            if (!Directory.Exists(p_Options.Output) && !p_Options.CreateDirectory)
             {
-                Console.WriteLine($"Directory {p_Options.Output} doesnt exist do you want to create one! [Y/N]");
-                string input = Console.ReadLine();
-
-                if(input == "Y" || input == "y"){
-                    Directory.CreateDirectory(p_Options.Output);
-                }
-                else{
-                    return -6;
-                }
-
+                Console.WriteLine($"Directory ({p_Options.Output}) does not exist.");
+                return -3;
             }
+
+            if (!Directory.Exists(p_Options.Output))
+                Directory.CreateDirectory(p_Options.Output);
 
             var s_JsonContents = File.ReadAllText(p_Options.Input);
             if (string.IsNullOrWhiteSpace(s_JsonContents))
             {
                 Console.WriteLine("Json contents is invalid.");
-                return -3;
+                return -4;
             }
 
             // Read in all of our shared objects
@@ -64,7 +64,7 @@ namespace stubtool.CLI
             if (s_SharedObjects is null)
             {
                 Console.WriteLine($"");
-                return -4;
+                return -5;
             }
 
             var s_Generator = new StubGenerator(s_SharedObjects, p_Options.Output, p_Options.Quiet);
@@ -75,7 +75,7 @@ namespace stubtool.CLI
             if (!s_Generator.Generate())
             {
                 Console.WriteLine("There was an error generating stubs.");
-                return -5;
+                return -6;
             }
 
             return 0;

@@ -57,7 +57,7 @@ namespace stubtool.Stubs
 
         public override string ToString()
         {
-            return $"{Name} - [{MinVer} - {MaxVer}";
+            return $"{Name} - [{MinVer} - {MaxVer}]";
         }
     }
 

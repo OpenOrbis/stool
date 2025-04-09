@@ -1,12 +1,5 @@
 ﻿using stubtool.Stubs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Management.Automation;
-using System.Text;
-using System.Threading.Tasks;
-using System.Xml.Linq;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace stubtool.Generating
 {
@@ -54,7 +47,7 @@ namespace stubtool.Generating
                         - Create .so with clang (process class) in p_OutputPath
             */
 
-            if(!(Utils.CheckForClang()))
+            if(!Utils.CheckForClang())
             {
                 Console.WriteLine($"[ERROR] Utils.CheckForClang() failed. Make sure clang is properly installed!");
                 return false;
@@ -108,13 +101,13 @@ namespace stubtool.Generating
             s_Writer.WriteLine();
 
             /*
-.section .openorbis.fstubs.$$LIB_NAME$$,"ax",%progbits
-	.align 4
-.global $$FUNCTION_NAME$$
-.type $$FUNCTION_NAME$$, %function 
-$$FUNCTION_NAME$$:
-	.string "$$NID$$"
-	.align 4
+                .section .openorbis.fstubs.$$LIB_NAME$$,"ax",%progbits
+                    .align 4
+                .global $$FUNCTION_NAME$$
+                .type $$FUNCTION_NAME$$, %function 
+                $$FUNCTION_NAME$$:
+                    .string "$$NID$$"
+                    .align 4
             */
 
             // Iterate through all symbols

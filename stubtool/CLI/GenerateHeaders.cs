@@ -20,54 +20,59 @@ namespace stubtool.CLI
         [Option('o', "output", Required = true, HelpText = "Output directory to generate headers")]
         public string Output { get; set; } = string.Empty;
 
+        [Option('c', "create-directory", Default = true, HelpText = "Create output directory if it does not exist")]
+        public bool CreateDirectory { get; set; } = true;
     }
 
     internal static class GenHeadersCLI
     {
         public static int Run(GenHeadersOptions p_Options)
         {
+            // Validate input directory
             if (string.IsNullOrWhiteSpace(p_Options.Input))
             {
-                Console.WriteLine($"Invalid input file specified.");
+                Console.WriteLine("Invalid input file specified.");
                 return -1;
             }
 
+            // Validate output directory
             if (string.IsNullOrWhiteSpace(p_Options.Output))
             {
-                // TODO: Error
+                Console.WriteLine("Invalid output directory specified.");
                 return -2;
             }
 
-            if (!Directory.Exists(p_Options.Output))
+            // Validate that the directory exists AND that create directory is not
+            if (!Directory.Exists(p_Options.Output) && !p_Options.CreateDirectory)
             {
-                Console.Write($"Directory {p_Options.Output} doesnt exist do you want to create one! [Y/N] ");
-                string input = Console.ReadLine();
-
-                if(input == "Y" || input == "y"){
-                    Directory.CreateDirectory(p_Options.Output);
-                }
-                else{
-                    return -6;
-                }
+                Console.WriteLine($"Directory does not exist ({p_Options.Output}).");
+                return -3;
             }
 
+            // Create the directory if it does not exist
+            if (!Directory.Exists(p_Options.Output))
+                Directory.CreateDirectory(p_Options.Output);
+
+            // Read all of the files
             var s_JsonContents = File.ReadAllText(p_Options.Input);
             if (string.IsNullOrWhiteSpace(s_JsonContents))
             {
-                Console.WriteLine("");
-                return -3;
+                Console.WriteLine("Invalid input file contents.");
+                return -4;
             }
 
             // Read in all of our shared objects
             var s_SharedObjects = JsonSerializer.Deserialize<SharedObjectModule[]>(s_JsonContents, Utils.SerializerOptions);
             if (s_SharedObjects is null)
             {
-                Console.WriteLine($"");
-                return -4;
+                Console.WriteLine($"Could not parse the input file contents.");
+                return -5;
             }
 
+            // Create a new Doxygen generator
             var s_Generator = new DoxygenGenerator(s_SharedObjects, p_Options.Output, p_Options.Quiet);
 
+            // Write a log
             if (!p_Options.Quiet)
                 Console.WriteLine($"Starting generation of ({s_SharedObjects.Length}) objects.");
 
@@ -75,7 +80,7 @@ namespace stubtool.CLI
             if (!s_Generator.Generate())
             {
                 Console.WriteLine("There was an error generating headers.");
-                return -5;
+                return -6;
             }
             
             return 0;
