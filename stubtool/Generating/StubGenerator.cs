@@ -1,5 +1,6 @@
 ﻿using stubtool.Stubs;
 using System.Management.Automation;
+using System.Diagnostics;
 
 namespace stubtool.Generating
 {
@@ -58,6 +59,7 @@ namespace stubtool.Generating
             foreach(SharedObjectModule SharedObject in SharedObjects)
             {
                 GenereateSharedObjectModule(SharedObject);
+                compileStub(SharedObject.Name);
             }
 
             return true;
@@ -163,6 +165,49 @@ namespace stubtool.Generating
                         break;
                 }
             }
+        }
+
+        /*
+            TODO:
+                -> make it return bool depending on status; loging needs to be implement in Generat() then
+                -> handle clang return codes
+        */
+        public void compileStub(string p_SharedObjectName){
+            try
+            {
+                string s_stubPath =  GetStubPath(p_SharedObjectName);
+                // Removing .S from name... kinda nasty
+                s_stubPath = s_stubPath.Remove(s_stubPath.Length - 2);
+
+                // Create new process creation information
+                var s_ClangCompileInfo = new ProcessStartInfo()
+                {
+                    FileName = "clang",
+                    Arguments = $"--target=x86_64-pc-freebsd12-elf -shared -ffreestanding -nostdlib -fno-builtin -fPIC {s_stubPath}.S -o {s_stubPath}.so", // All flags good I guess???
+                    RedirectStandardOutput = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+
+                // Start the process
+                using var s_ClangProcess = Process.Start(s_ClangCompileInfo);
+
+                // Validate process was created
+                //if (s_ClangProcess is null)
+                //    return s_ClangInstalled;
+                
+                // Wait for the process to close
+                s_ClangProcess.WaitForExit();
+
+                // Check the return code
+                //s_ClangInstalled = s_ClangProcess.ExitCode == 0;
+            }
+            catch 
+            {
+                Console.WriteLine($"[ERROR] Issue with compiling stub {p_SharedObjectName}.");
+                //return false;
+            }
+
         }
 
         private string GetStubPath(string p_SharedObjectName)
