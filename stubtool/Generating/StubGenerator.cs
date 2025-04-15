@@ -59,7 +59,9 @@ namespace stubtool.Generating
             foreach(SharedObjectModule SharedObject in SharedObjects)
             {
                 GenereateSharedObjectModule(SharedObject);
-                compileStub(SharedObject.Name);
+                if(!(compileStub(SharedObject.Name) == 0)){
+                    Console.WriteLine($"[ERROR] Issue compiling {SharedObject.Name}");
+                }
             }
 
             return true;
@@ -171,8 +173,10 @@ namespace stubtool.Generating
             TODO:
                 -> make it return bool depending on status; loging needs to be implement in Generat() then
                 -> handle clang return codes
+                -> see why it spills for few files missing err
+                -> silence clang output in final???
         */
-        public void compileStub(string p_SharedObjectName){
+        public int compileStub(string p_SharedObjectName){
             try
             {
                 string s_stubPath =  GetStubPath(p_SharedObjectName);
@@ -193,21 +197,22 @@ namespace stubtool.Generating
                 using var s_ClangProcess = Process.Start(s_ClangCompileInfo);
 
                 // Validate process was created
-                //if (s_ClangProcess is null)
-                //    return s_ClangInstalled;
+                if (s_ClangProcess is null)
+                    return -2;
                 
                 // Wait for the process to close
                 s_ClangProcess.WaitForExit();
 
                 // Check the return code
-                //s_ClangInstalled = s_ClangProcess.ExitCode == 0;
+                if(!(s_ClangProcess.ExitCode == 0)){
+                    return -3;
+                }
             }
             catch 
             {
-                Console.WriteLine($"[ERROR] Issue with compiling stub {p_SharedObjectName}.");
-                //return false;
+                return -1;
             }
-
+            return 0;
         }
 
         private string GetStubPath(string p_SharedObjectName)
