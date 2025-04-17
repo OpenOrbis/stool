@@ -171,12 +171,10 @@ namespace stubtool.Generating
 
         /*
             TODO:
-                -> make it return bool depending on status; loging needs to be implement in Generat() then
-                -> handle clang return codes
                 -> see why it spills for few files missing err
                 -> silence clang output in final???
         */
-        public int compileStub(string p_SharedObjectName){
+        private int compileStub(string p_SharedObjectName){
             try
             {
                 string s_stubPath =  GetStubPath(p_SharedObjectName);
