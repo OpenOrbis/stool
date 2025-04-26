@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "stubtool": {
+      "commandName": "Project",
+      "commandLineArgs": "generate-stubs -i ./orbis_900.json -o ./orbis_900"
+    }
+  }
+}

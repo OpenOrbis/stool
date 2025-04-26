@@ -1,6 +1,7 @@
 ﻿using stubtool.Stubs;
 using System.Management.Automation;
 using System.Diagnostics;
+using stubtool.Parsing.LibDoc;
 
 namespace stubtool.Generating
 {
@@ -52,36 +53,76 @@ namespace stubtool.Generating
             {
                 Console.WriteLine($"[ERROR] Utils.CheckForClang() failed. Make sure clang is properly installed!");
                 return false;
-
             }            
 
-            Console.WriteLine(SharedObjects);
-            foreach(SharedObjectModule SharedObject in SharedObjects)
+            // Log how many shared object stubs we are compliling
+            if (!Quiet)
+                Console.WriteLine($"Compiling ({SharedObjects.Count()}) shared object stubs...");
+            
+            // Iterate each of the shared objects
+            foreach(SharedObjectModule s_SharedObject in SharedObjects)
             {
-                GenereateSharedObjectModule(SharedObject);
-                if(!(compileStub(SharedObject.Name) == 0)){
-                    Console.WriteLine($"[ERROR] Issue compiling {SharedObject.Name}");
+                // Generate the shared object stub
+                if (!GenereateSharedObjectModule(s_SharedObject))
+                {
+                    Console.WriteLine($"Could not generate and compile {s_SharedObject.Name}.");
+                    return false;
                 }
+
+                //if (s_SharedObject.Name != Path.GetFileNameWithoutExtension(s_SharedObject.FileName))
+                //    continue;
+
+                //// Compile the shared object stub
+                //if(!CompileSharedObjectStub(s_SharedObject.Name))
+                //{
+                //    Console.WriteLine($"[ERROR] Issue compiling {s_SharedObject.Name}");
+                //    return false;
+                //}
+            }
+
+            if (!ArchiveSharedObjects())
+            {
+                Console.WriteLine("Could not archive shared object stubs.");
+                return false;
             }
 
             return true;
             //throw new NotImplementedException();
         }
 
-        private void GenereateSharedObjectModule(SharedObjectModule p_Module)
+        /// <summary>
+        /// Generates the stubs for a single shared object
+        /// 
+        /// This will iterate over all of the libraries, and generate subs for those exported libraries
+        /// </summary>
+        /// <param name="p_Module">SharedObjectModule</param>
+        private bool GenereateSharedObjectModule(SharedObjectModule p_Module)
         {
+            var s_SharedObjectModulePath = Path.Combine(OutputPath, p_Module.FileName);
+            if (!Directory.Exists(s_SharedObjectModulePath))
+                Directory.CreateDirectory(s_SharedObjectModulePath);
+
+            // Iterate each library in the shared object
             foreach (var l_Library in p_Module.Libraries)
             {
+                // Skip over any libraries that are not exported
                 if (!l_Library.Exported)
                     continue;
+                
+                // Generate the stub for the library
+                GenerateSharedObjectLibrarySource(s_SharedObjectModulePath, l_Library);
 
-                GenerateSharedObjectLibrary(l_Library);
+                // Compile the stub
+                if (!CompileSharedObjectLibraryStub(s_SharedObjectModulePath, l_Library))
+                    return false;
             }
+
+            return true;
         }
 
-        private void GenerateSharedObjectLibrary(SharedObjectLibrary p_Library)
+        private void GenerateSharedObjectLibrarySource(string p_OutputPath, SharedObjectLibrary p_Library)
         {
-            var s_FilePath = GetStubPath(p_Library.Name);
+            var s_FilePath = GetStubPath(p_OutputPath, p_Library.Name);
 
             using TextWriter s_Writer = new StreamWriter(s_FilePath);
 
@@ -149,7 +190,7 @@ namespace stubtool.Generating
                         // uint64_t .quad
                         // etc, or do we just leave this as-is. I currently am unsure
 
-                        // TODO: Ask spec, cv, sleirs, flatz
+                        // TODO: Ask spec, cv, sleirs, flatz, chendo
 
                         s_Writer.WriteLine($"{s_Data.Name}:");
                         s_Writer.WriteLine($"\t.string \"{s_Data.EncodedId}\" ");
@@ -174,21 +215,22 @@ namespace stubtool.Generating
                 -> see why it spills for few files missing err
                 -> silence clang output in final???
         */
-        private int compileStub(string p_SharedObjectName){
+        private bool CompileSharedObjectLibraryStub(string p_SharedModuleOutputPath, SharedObjectLibrary p_Library)
+        {
             try
             {
-                string s_stubPath =  GetStubPath(p_SharedObjectName);
-                // Removing .S from name... kinda nasty
-                s_stubPath = s_stubPath.Remove(s_stubPath.Length - 2);
+                var s_StubPath = GetStubPath(p_SharedModuleOutputPath, p_Library.Name);
+                var s_StubObjectPath = GetStubObjectPath(p_SharedModuleOutputPath, p_Library.Name);
 
                 // Create new process creation information
                 var s_ClangCompileInfo = new ProcessStartInfo()
                 {
                     FileName = "clang",
-                    Arguments = $"--target=x86_64-pc-freebsd12-elf -shared -ffreestanding -nostdlib -fno-builtin -fPIC {s_stubPath}.S -o {s_stubPath}.so", // All flags good I guess???
+                    Arguments = $"--target=x86_64-pc-freebsd12-elf -shared -ffreestanding -nostdlib -fno-builtin -fPIC -c \"{s_StubPath}\" -o \"{s_StubObjectPath}\"", // All flags good I guess???
                     RedirectStandardOutput = true,
+                    RedirectStandardError = true,
                     UseShellExecute = false,
-                    CreateNoWindow = true
+                    CreateNoWindow = true,
                 };
 
                 // Start the process
@@ -196,26 +238,99 @@ namespace stubtool.Generating
 
                 // Validate process was created
                 if (s_ClangProcess is null)
-                    return -2;
-                
+                    return false;
+
                 // Wait for the process to close
+                var s_CompilerOutput = s_ClangProcess.StandardOutput.ReadToEnd();
+                var s_CompilerError = s_ClangProcess.StandardError.ReadToEnd();
                 s_ClangProcess.WaitForExit();
 
                 // Check the return code
-                if(!(s_ClangProcess.ExitCode == 0)){
-                    return -3;
+                if(s_ClangProcess.ExitCode != 0)
+                {
+                    Console.WriteLine($"Compiling failed:\r\n\tOutput: ({s_CompilerOutput})\r\n\tError: ({s_CompilerError}).");
+                    return false;
                 }
+                
             }
-            catch 
+            catch (Exception p_Exception)
             {
-                return -1;
+                Console.WriteLine($"Error compiling ({p_Library.Name}) ex: ({p_Exception.Message}).");
+                return false;
             }
-            return 0;
+
+            return true;
         }
 
-        private string GetStubPath(string p_SharedObjectName)
+        private bool ArchiveSharedObjects()
         {
-            return Path.Combine(OutputPath, p_SharedObjectName.ToLower().Replace(".sprx", string.Empty).Replace(".prx", string.Empty).Replace(".sdll", string.Empty).Replace(".dll", string.Empty)) + ".S";
+            if (!Quiet)
+                Console.WriteLine("Starting archival of stubs...");
+
+            var s_Directories = Directory.GetDirectories(OutputPath);
+
+            foreach (var l_DirectoryPath in s_Directories)
+            {
+                if (!Directory.GetFiles(l_DirectoryPath).Any(p_FilesPath => p_FilesPath.EndsWith(".so")))
+                    continue;
+
+                var s_ArchivePath = l_DirectoryPath + "_stub.a";
+
+                try
+                {
+                    // Create new process creation information
+                    var s_ArProcessInfo = new ProcessStartInfo()
+                    {
+                        FileName = "llvm-ar",
+                        Arguments = $"rcs {s_ArchivePath} {l_DirectoryPath}/*.so", // All flags good I guess???
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                    };
+
+                    // Start the process
+                    using var s_ArProcess = Process.Start(s_ArProcessInfo);
+
+                    // Validate process was created
+                    if (s_ArProcess is null)
+                        return false;
+
+                    // Wait for the process to close
+                    var s_ArchiverOutput = s_ArProcess.StandardOutput.ReadToEnd();
+                    var s_ArchiverError = s_ArProcess.StandardError.ReadToEnd();
+                    s_ArProcess.WaitForExit();
+
+                    // Check the return code
+                    if (s_ArProcess.ExitCode != 0)
+                    {
+                        Console.WriteLine($"Archiving failed:\r\n\tOutput: ({s_ArchiverOutput})\r\n\tError: ({s_ArchiverError}).");
+                        return false;
+                    }
+
+                }
+                catch (Exception p_Exception)
+                {
+                    Console.WriteLine($"Error Archiving ({s_ArchivePath}) ex: ({p_Exception.Message}).");
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private string GetNormalizedPath(string p_OutputPath, string p_SharedObjectName)
+        {
+            return Path.Combine(p_OutputPath, p_SharedObjectName.ToLower().Replace(".sprx", string.Empty).Replace(".prx", string.Empty).Replace(".sdll", string.Empty).Replace(".dll", string.Empty)).Replace("\\", "/");
+        }
+
+        private string GetStubPath(string p_OutputPath, string p_SharedObjectName)
+        {
+            return GetNormalizedPath(p_OutputPath, p_SharedObjectName) + ".S";
+        }
+
+        public string GetStubObjectPath(string p_OutputPath, string p_SharedObjectName)
+        {
+            return GetNormalizedPath(p_OutputPath, p_SharedObjectName) + ".so";
         }
 
         private void WriteAutogeneratedHeader(TextWriter p_Writer, SemanticVersion p_Version)
