@@ -264,6 +264,12 @@ namespace stubtool.Generating
 
         private bool ArchiveSharedObjects()
         {
+            // Check if llvm-ar is installed on sys
+            if(!Utils.CheckForLLVMar()){
+                Console.WriteLine("llvm-ar in not installed on your system.");
+                return false;
+            }
+
             if (!Quiet)
                 Console.WriteLine("Starting archival of stubs...");
 
