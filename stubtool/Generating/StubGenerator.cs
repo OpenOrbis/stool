@@ -282,12 +282,17 @@ namespace stubtool.Generating
                     var s_ArProcessInfo = new ProcessStartInfo()
                     {
                         FileName = "llvm-ar",
-                        Arguments = $"rcs {s_ArchivePath} {l_DirectoryPath}/*.so", // All flags good I guess???
+                        Arguments = $"rcs {s_ArchivePath} ", // All flags good I guess???
                         RedirectStandardOutput = true,
                         RedirectStandardError = true,
                         UseShellExecute = false,
                         CreateNoWindow = true,
                     };
+
+                    // Loop over dir and append to arguments 
+                    foreach(string file in Directory.GetFiles(l_DirectoryPath)){
+                        s_ArProcessInfo.Arguments += $"{file} ";
+                    }
 
                     // Start the process
                     using var s_ArProcess = Process.Start(s_ArProcessInfo);
