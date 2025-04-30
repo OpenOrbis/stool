@@ -157,6 +157,46 @@ namespace stubtool
         }
 
         /// <summary>
+        /// Check if llvm-ar is installed on user sys
+        /// </summary> 
+        public static bool CheckForLLVMar()
+        {
+            bool s_LLVMar_Installed = false;
+
+            try
+            {
+                // Create new process creation information
+                var s_LLVMar_CheckStartInfo = new ProcessStartInfo()
+                {
+                    FileName = "llvm-ar",
+                    Arguments = "--version",
+                    RedirectStandardOutput = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+
+                // Start the process
+                using var s_LLVMar_Process = Process.Start(s_LLVMar_CheckStartInfo);
+
+                // Validate process was created
+                if (s_LLVMar_Process is null)
+                    return s_LLVMar_Installed;
+                
+                // Wait for the process to close
+                s_LLVMar_Process.WaitForExit();
+
+                // Check the return code
+                s_LLVMar_Installed = s_LLVMar_Process.ExitCode == 0;
+            }
+            catch 
+            {
+                return false;
+            }
+
+            return s_LLVMar_Installed;
+        }
+
+        /// <summary>
         /// This funtion will convert unknown NID to hex so the function doesnt have syntax symbols 
         /// </summary>
         /// <param name="p_UnknownNID">Unknown Import ID</param>
