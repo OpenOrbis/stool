@@ -296,8 +296,10 @@ namespace stubtool.Generating
                     };
 
                     // Loop over dir and append to arguments 
-                    foreach(string file in Directory.GetFiles(l_DirectoryPath)){
-                        s_ArProcessInfo.Arguments += $"{file} ";
+                    foreach(string l_FilePath in Directory.GetFiles(l_DirectoryPath)){
+                        if(l_FilePath.EndsWith(".so")){
+                            s_ArProcessInfo.Arguments += $"{l_FilePath} ";
+                        }
                     }
 
                     // Start the process
