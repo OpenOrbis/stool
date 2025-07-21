@@ -7,27 +7,27 @@ DOTNET_NOLOGO = "1"
 
 [tasks.build]
 description = "Build the project"
-run = "dotnet build -p:DefineConstants=\"PSPRX_INCLUDED\""
+run = "dotnet build stubtool/stubtool.csproj -p:DefineConstants=\"PSPRX_INCLUDED\""
 
 [tasks.build-release]
 description = "Build in Release mode"
-run = "dotnet build -c Release -p:DefineConstants=\"PSPRX_INCLUDED\""
+run = "dotnet build stubtool/stubtool.csproj -c Release -p:DefineConstants=\"PSPRX_INCLUDED\""
 
 [tasks.run]
 description = "Run stubtool"
-run = "dotnet run -p:DefineConstants=\"PSPRX_INCLUDED\" --"
+run = "dotnet run --project stubtool/stubtool.csproj -p:DefineConstants=\"PSPRX_INCLUDED\" --"
 
 [tasks.publish]
 description = "Create self-contained Linux executable"
-run = "dotnet publish -c Release -r linux-x64 --self-contained -p:DefineConstants=\"PSPRX_INCLUDED\" -o ./publish"
+run = "dotnet publish stubtool/stubtool.csproj -c Release -r linux-x64 --self-contained -p:DefineConstants=\"PSPRX_INCLUDED\" -o ./publish"
 
 [tasks.clean]
 description = "Clean build artifacts"
-run = "dotnet clean && rm -rf ./publish"
+run = "dotnet clean stubtool/stubtool.csproj && rm -rf ./publish"
 
 [tasks.restore]
 description = "Restore NuGet packages"
-run = "dotnet restore"
+run = "dotnet restore stubtool/stubtool.csproj"
 
 [tasks.test]
 description = "Run tests (if any)"
@@ -35,4 +35,4 @@ run = "dotnet test"
 
 [tasks.generate-stubs]
 description = "Generate stubs from JSON (default dev command)"
-run = "dotnet run -p:DefineConstants=\"PSPRX_INCLUDED\" -- generate-stubs -i ./orbis_900.json -o ./orbis_900"
+run = "dotnet run --project stubtool/stubtool.csproj -p:DefineConstants=\"PSPRX_INCLUDED\" -- generate-stubs -i ./orbis_900.json -o ./orbis_900"

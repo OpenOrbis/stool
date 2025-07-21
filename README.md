@@ -49,13 +49,14 @@ git clone https://github.com/OpenOrbis/stool.git
 cd stool
 
 # Build the project
+cd stubtool
 dotnet build -p:DefineConstants="PSPRX_INCLUDED"
 
 # Build in Release mode
 dotnet build -c Release -p:DefineConstants="PSPRX_INCLUDED"
 
 # Create a self-contained executable
-dotnet publish -c Release -r linux-x64 --self-contained -p:DefineConstants="PSPRX_INCLUDED"
+dotnet publish -c Release -r linux-x64 --self-contained -p:DefineConstants="PSPRX_INCLUDED" -o ../publish
 ```
 
 ## Usage
