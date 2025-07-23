@@ -201,7 +201,37 @@ namespace stubtool.Generating
                         s_Writer.WriteLine();
                         break;
 
-                    // Handle
+                    // Handle structs/unions/enums
+                    case SharedObjectSymbolStruct s_Struct:
+                        s_Writer.WriteLine($".global {s_Struct.Name}");
+
+                        // https://sourceware.org/binutils/docs/as/Type.html#Type
+                        s_Writer.WriteLine($".type {s_Struct.Name}, %object");
+                        s_Writer.WriteLine($"{s_Struct.Name}:");
+                        s_Writer.WriteLine($"\t.string \"{s_Struct.EncodedId}\" ");
+
+                        // TODO: Determine if this is needed for structs
+                        s_Writer.WriteLine(".align 4");
+
+                        s_Writer.WriteLine();
+                        break;
+
+                    // Handle TLS symbols
+                    case SharedObjectSymbolTls s_Tls:
+                        s_Writer.WriteLine($".global {s_Tls.Name}");
+
+                        // https://sourceware.org/binutils/docs/as/Type.html#Type
+                        s_Writer.WriteLine($".type {s_Tls.Name}, %tls_object");
+                        s_Writer.WriteLine($"{s_Tls.Name}:");
+                        s_Writer.WriteLine($"\t.string \"{s_Tls.EncodedId}\" ");
+
+                        // TODO: Determine if this is needed for TLS
+                        s_Writer.WriteLine(".align 4");
+
+                        s_Writer.WriteLine();
+                        break;
+
+                    // Handle unknown types
                     default:
                         if (!Quiet)
                             Console.WriteLine($"Unknown Symbol Type for ({s_Symbol.Name}, {s_Symbol.EncodedId}), skipping...");

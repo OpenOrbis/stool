@@ -27,6 +27,8 @@ namespace stubtool
             {
                 new SemanticVersionConverter()
             },
+            PropertyNameCaseInsensitive = true,
+            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
         };
 
         /// <summary>

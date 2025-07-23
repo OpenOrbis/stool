@@ -26,6 +26,11 @@
         Tls,
 
         /// <summary>
+        /// The current symbol is a struct/union/enum type
+        /// </summary>
+        Struct,
+
+        /// <summary>
         /// Total count of SharedObjectType
         /// </summary>
         COUNT
