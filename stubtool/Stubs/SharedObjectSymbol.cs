@@ -10,6 +10,7 @@ namespace stubtool.Stubs
     [JsonDerivedType(typeof(SharedObjectSymbolData), typeDiscriminator: "symbol_data")]
     [JsonDerivedType(typeof(SharedObjectSymbolFunction), typeDiscriminator: "symbol_function")]
     [JsonDerivedType(typeof(SharedObjectSymbolTls), typeDiscriminator: "symbol_tls")]
+    [JsonDerivedType(typeof(SharedObjectSymbolStruct), typeDiscriminator: "symbol_struct")]
     internal class SharedObjectSymbol
     {
         /// <summary>
@@ -120,5 +121,88 @@ namespace stubtool.Stubs
     internal class SharedObjectSymbolTls : SharedObjectSymbol
     {
 
+    }
+
+    /// <summary>
+    /// Representation of a struct member
+    /// </summary>
+    internal class SharedObjectStructMember
+    {
+        /// <summary>
+        /// The type of this member (ex: uint32_t, char*, struct SomeStruct)
+        /// </summary>
+        public string ValueType { get; set; } = string.Empty;
+
+        /// <summary>
+        /// The name of this member
+        /// </summary>
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// The description of this member for documentation
+        /// </summary>
+        public string Description { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Array size if this is an array (0 for non-arrays)
+        /// </summary>
+        public int ArraySize { get; set; } = 0;
+
+        /// <summary>
+        /// Bit field size if this is a bit field (0 for non-bit fields)
+        /// </summary>
+        public int BitFieldSize { get; set; } = 0;
+
+        /// <summary>
+        /// Whether this member is a pointer
+        /// </summary>
+        public bool IsPointer { get; set; } = false;
+    }
+
+    /// <summary>
+    /// Enum type for struct variations
+    /// </summary>
+    internal enum StructType
+    {
+        Struct,
+        Union,
+        Enum
+    }
+
+    /// <summary>
+    /// Generic representation of a struct/union/enum
+    /// </summary>
+    [JsonDerivedType(typeof(SharedObjectSymbolStruct), "symbol_struct")]
+    internal class SharedObjectSymbolStruct : SharedObjectSymbol
+    {
+        /// <summary>
+        /// The type of structure (struct, union, or enum)
+        /// </summary>
+        public StructType StructType { get; set; } = StructType.Struct;
+
+        /// <summary>
+        /// Members of this struct/union
+        /// </summary>
+        public List<SharedObjectStructMember> Members { get; set; } = new List<SharedObjectStructMember>();
+
+        /// <summary>
+        /// Base struct if this inherits from another struct
+        /// </summary>
+        public string BaseStruct { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Whether this struct is packed
+        /// </summary>
+        public bool IsPacked { get; set; } = false;
+
+        /// <summary>
+        /// Alignment requirement for this struct (0 for default)
+        /// </summary>
+        public int Alignment { get; set; } = 0;
+
+        /// <summary>
+        /// Size of the struct in bytes (if known)
+        /// </summary>
+        public int Size { get; set; } = 0;
     }
 }

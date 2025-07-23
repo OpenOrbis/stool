@@ -96,16 +96,27 @@ namespace stubtool.CLI
             }
 
             // Compare the modules
-            if (!CompareModules(s_OriginalModule[0], s_IncomingModule[0], out SharedObjectModule? s_MergedModule))
+            if (!CompareModules(s_OriginalModule[0], s_IncomingModule[0], out SharedObjectModule? s_MergedModule, p_Options))
             {
                 Console.WriteLine("Comparison canceled.");
                 return -3;
             }
 
+            // Write the merged result to output file
+            var s_SerializedModule = JsonSerializer.Serialize(new SharedObjectModule[] { s_MergedModule! }, Utils.SerializerOptions);
+            File.WriteAllText(p_Options.OutputFile, s_SerializedModule);
+
+            if (!p_Options.Quiet)
+            {
+                Console.WriteLine($"Successfully merged {s_OriginalModule[0].Libraries.Count} original libraries with {s_IncomingModule[0].Libraries.Count} incoming libraries.");
+                Console.WriteLine($"Result: {s_MergedModule!.Libraries.Count} libraries with version range {s_MergedModule.MinVersion} - {s_MergedModule.MaxVersion}");
+                Console.WriteLine($"Output written to: {p_Options.OutputFile}");
+            }
+
             return 0;
         }
 
-        private static bool CompareModules(SharedObjectModule p_OriginalModule, SharedObjectModule p_IncomingModule, out SharedObjectModule? p_MergedModule)
+        private static bool CompareModules(SharedObjectModule p_OriginalModule, SharedObjectModule p_IncomingModule, out SharedObjectModule? p_MergedModule, UpdateJsonOptions p_Options)
         {
             // update-json -i "C:\Users\godiwik\source\repos\stubtool\stubtool\bin\Debug\net8.0\system672.json" -c "C:\Users\godiwik\source\repos\stubtool\stubtool\bin\Debug\net8.0\system1100.json" -o "C:\Users\godiwik\source\repos\stubtool\stubtool\bin\Debug\net8.0\merged.json"
             // update-json -i "C:\Users\godiwik\source\repos\stubtool\stubtool\bin\Debug\net8.0\libraries-672.json" -c "C:\Users\godiwik\source\repos\stubtool\stubtool\bin\Debug\net8.0\libraries-672.json2.json" -o "C:\Users\godiwik\source\repos\stubtool\stubtool\bin\Debug\net8.0\merged.json"
@@ -179,7 +190,181 @@ namespace stubtool.CLI
                 }
             }
 
+            // Process matched libraries - merge their symbols
+            foreach (var s_OriginalLibrary in s_MatchedLibraries)
+            {
+                var s_IncomingLibrary = p_IncomingModule.Libraries.First(p_Library => p_Library.Name == s_OriginalLibrary.Name);
+                var s_MergedLibrary = MergeLibraries(s_OriginalLibrary, s_IncomingLibrary);
+                s_MergedModule.Libraries.Add(s_MergedLibrary);
+            }
+
+            // Add new libraries (only exist in incoming)
+            foreach (var s_NewLibrary in s_NewLibraries)
+            {
+                s_MergedModule.Libraries.Add(s_NewLibrary);
+            }
+
+            // Add removed libraries (only exist in original) - keep them for backward compatibility
+            foreach (var s_RemovedLibrary in s_RemovedLibraries)
+            {
+                s_MergedModule.Libraries.Add(s_RemovedLibrary);
+            }
+
+            p_MergedModule = s_MergedModule;
             return true;
+        }
+
+        private static SharedObjectLibrary MergeLibraries(SharedObjectLibrary p_OriginalLibrary, SharedObjectLibrary p_IncomingLibrary)
+        {
+            var s_MergedLibrary = new SharedObjectLibrary
+            {
+                Name = p_OriginalLibrary.Name,
+                // Use the newer version (incoming is typically newer)
+                SemVer = p_IncomingLibrary.SemVer > p_OriginalLibrary.SemVer 
+                    ? p_IncomingLibrary.SemVer : p_OriginalLibrary.SemVer,
+                Exported = p_OriginalLibrary.Exported || p_IncomingLibrary.Exported,
+                Brief = !string.IsNullOrEmpty(p_IncomingLibrary.Brief) ? p_IncomingLibrary.Brief : p_OriginalLibrary.Brief,
+                Description = !string.IsNullOrEmpty(p_IncomingLibrary.Description) ? p_IncomingLibrary.Description : p_OriginalLibrary.Description
+            };
+
+            // Track symbols: matched, new from incoming, only in original
+            var s_MatchedSymbols = new List<(SharedObjectSymbol Original, SharedObjectSymbol Incoming)>();
+            var s_NewSymbols = new List<SharedObjectSymbol>();
+            var s_OriginalOnlySymbols = new List<SharedObjectSymbol>();
+
+            // Find matched and original-only symbols
+            foreach (var s_OriginalSymbol in p_OriginalLibrary.Symbols)
+            {
+                var s_IncomingSymbol = p_IncomingLibrary.Symbols.FirstOrDefault(s => s.Id == s_OriginalSymbol.Id);
+                if (s_IncomingSymbol != null)
+                {
+                    s_MatchedSymbols.Add((s_OriginalSymbol, s_IncomingSymbol));
+                }
+                else
+                {
+                    s_OriginalOnlySymbols.Add(s_OriginalSymbol);
+                }
+            }
+
+            // Find new symbols (only in incoming)
+            foreach (var s_IncomingSymbol in p_IncomingLibrary.Symbols)
+            {
+                var s_OriginalSymbol = p_OriginalLibrary.Symbols.FirstOrDefault(s => s.Id == s_IncomingSymbol.Id);
+                if (s_OriginalSymbol == null)
+                {
+                    s_NewSymbols.Add(s_IncomingSymbol);
+                }
+            }
+
+            // Merge matched symbols
+            foreach (var (original, incoming) in s_MatchedSymbols)
+            {
+                var s_MergedSymbol = MergeSymbols(original, incoming);
+                s_MergedLibrary.Symbols.Add(s_MergedSymbol);
+            }
+
+            // Add new symbols
+            foreach (var s_NewSymbol in s_NewSymbols)
+            {
+                s_MergedLibrary.Symbols.Add(s_NewSymbol);
+            }
+
+            // Add original-only symbols
+            foreach (var s_OriginalSymbol in s_OriginalOnlySymbols)
+            {
+                s_MergedLibrary.Symbols.Add(s_OriginalSymbol);
+            }
+
+            return s_MergedLibrary;
+        }
+
+        private static SharedObjectSymbol MergeSymbols(SharedObjectSymbol p_OriginalSymbol, SharedObjectSymbol p_IncomingSymbol)
+        {
+            // Create a copy of the incoming symbol as base (newer data preferred)
+            SharedObjectSymbol s_MergedSymbol = p_IncomingSymbol.SymbolType switch
+            {
+                SharedObjectSymbolType.Function => new SharedObjectSymbolFunction
+                {
+                    Id = p_IncomingSymbol.Id,
+                    EncodedId = p_IncomingSymbol.EncodedId,
+                    Name = p_IncomingSymbol.Name,
+                    Description = p_IncomingSymbol.Description,
+                    SymbolType = p_IncomingSymbol.SymbolType,
+                    ReturnValueType = ((SharedObjectSymbolFunction)p_IncomingSymbol).ReturnValueType,
+                    ReturnValueDescription = ((SharedObjectSymbolFunction)p_IncomingSymbol).ReturnValueDescription,
+                    Arguments = ((SharedObjectSymbolFunction)p_IncomingSymbol).Arguments
+                },
+                SharedObjectSymbolType.Data => new SharedObjectSymbolData
+                {
+                    Id = p_IncomingSymbol.Id,
+                    EncodedId = p_IncomingSymbol.EncodedId,
+                    Name = p_IncomingSymbol.Name,
+                    Description = p_IncomingSymbol.Description,
+                    SymbolType = p_IncomingSymbol.SymbolType,
+                    ValueType = ((SharedObjectSymbolData)p_IncomingSymbol).ValueType
+                },
+                SharedObjectSymbolType.Struct => new SharedObjectSymbolStruct
+                {
+                    Id = p_IncomingSymbol.Id,
+                    EncodedId = p_IncomingSymbol.EncodedId,
+                    Name = p_IncomingSymbol.Name,
+                    Description = p_IncomingSymbol.Description,
+                    SymbolType = p_IncomingSymbol.SymbolType,
+                    StructType = ((SharedObjectSymbolStruct)p_IncomingSymbol).StructType,
+                    Members = ((SharedObjectSymbolStruct)p_IncomingSymbol).Members,
+                    BaseStruct = ((SharedObjectSymbolStruct)p_IncomingSymbol).BaseStruct,
+                    IsPacked = ((SharedObjectSymbolStruct)p_IncomingSymbol).IsPacked,
+                    Alignment = ((SharedObjectSymbolStruct)p_IncomingSymbol).Alignment,
+                    Size = ((SharedObjectSymbolStruct)p_IncomingSymbol).Size
+                },
+                SharedObjectSymbolType.Tls => new SharedObjectSymbolTls
+                {
+                    Id = p_IncomingSymbol.Id,
+                    EncodedId = p_IncomingSymbol.EncodedId,
+                    Name = p_IncomingSymbol.Name,
+                    Description = p_IncomingSymbol.Description,
+                    SymbolType = p_IncomingSymbol.SymbolType
+                },
+                _ => new SharedObjectSymbol
+                {
+                    Id = p_IncomingSymbol.Id,
+                    EncodedId = p_IncomingSymbol.EncodedId,
+                    Name = p_IncomingSymbol.Name,
+                    Description = p_IncomingSymbol.Description,
+                    SymbolType = p_IncomingSymbol.SymbolType
+                }
+            };
+
+            // Expand version range to cover both symbols
+            s_MergedSymbol.MinVer = p_OriginalSymbol.MinVer < p_IncomingSymbol.MinVer 
+                ? p_OriginalSymbol.MinVer : p_IncomingSymbol.MinVer;
+            s_MergedSymbol.MaxVer = p_OriginalSymbol.MaxVer > p_IncomingSymbol.MaxVer 
+                ? p_OriginalSymbol.MaxVer : p_IncomingSymbol.MaxVer;
+
+            // Prefer non-default values from original if incoming has defaults
+            if (IsSymbolDefault(p_IncomingSymbol) && !IsSymbolDefault(p_OriginalSymbol))
+            {
+                s_MergedSymbol.Description = p_OriginalSymbol.Description;
+                s_MergedSymbol.SymbolType = p_OriginalSymbol.SymbolType;
+                
+                // Copy type-specific data from original if it's more complete
+                if (s_MergedSymbol is SharedObjectSymbolFunction mergedFunc && p_OriginalSymbol is SharedObjectSymbolFunction origFunc)
+                {
+                    if (string.IsNullOrEmpty(mergedFunc.ReturnValueType) && !string.IsNullOrEmpty(origFunc.ReturnValueType))
+                        mergedFunc.ReturnValueType = origFunc.ReturnValueType;
+                    if (string.IsNullOrEmpty(mergedFunc.ReturnValueDescription) && !string.IsNullOrEmpty(origFunc.ReturnValueDescription))
+                        mergedFunc.ReturnValueDescription = origFunc.ReturnValueDescription;
+                    if (!mergedFunc.Arguments.Any() && origFunc.Arguments.Any())
+                        mergedFunc.Arguments = origFunc.Arguments;
+                }
+                else if (s_MergedSymbol is SharedObjectSymbolData mergedData && p_OriginalSymbol is SharedObjectSymbolData origData)
+                {
+                    if (string.IsNullOrEmpty(mergedData.ValueType) && !string.IsNullOrEmpty(origData.ValueType))
+                        mergedData.ValueType = origData.ValueType;
+                }
+            }
+
+            return s_MergedSymbol;
         }
 
         private static bool IsSymbolDefault(SharedObjectSymbol p_Symbol)
