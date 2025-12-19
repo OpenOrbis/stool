@@ -65,7 +65,7 @@ namespace stubtool.Generating
 
         private string GetHeaderPath(string p_SharedObjectName)
         {
-            return Path.Combine(OutputPath, p_SharedObjectName.ToLower().Replace(".sprx", string.Empty).Replace(".prx", string.Empty).Replace(".sdll", string.Empty).Replace(".dll", string.Empty)) + ".h";
+            return Path.Combine(OutputPath, p_SharedObjectName.Replace(".sprx", string.Empty).Replace(".prx", string.Empty).Replace(".sdll", string.Empty).Replace(".dll", string.Empty)) + ".h";
         }
 
         private void GenSharedObjectModule(SharedObjectModule p_Module)

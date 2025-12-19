@@ -21,7 +21,7 @@ namespace stubtool.CLI
         /// Output json file
         /// </summary>
         [Option('o', "output", Required = true, HelpText = "Output json file path")]
-        public string OutputDirectory { get; set; } = string.Empty;
+        public string OutputFile { get; set; } = string.Empty;
 
         /// <summary>
         /// The semver version number (ex: 9.00, 5.05, 1.76)
@@ -54,13 +54,13 @@ namespace stubtool.CLI
 #if DEBUG
         public static void RunTests(ParseBinariesOptions p_Options)
         {
-            var s_Contents = File.ReadAllText(p_Options.OutputDirectory);
+            var s_Contents = File.ReadAllText(p_Options.OutputFile);
 
             var s_Objects = JsonSerializer.Deserialize<SharedObjectModule[]>(s_Contents, Utils.SerializerOptions);
 
             var s_Output2 = JsonSerializer.Serialize<SharedObjectModule[]>(s_Objects, Utils.SerializerOptions);
 
-            File.WriteAllText(p_Options.OutputDirectory + "2.json", s_Output2);
+            File.WriteAllText(p_Options.OutputFile + "2.json", s_Output2);
         }
 #endif
 
@@ -244,7 +244,7 @@ namespace stubtool.CLI
 
             var s_SerializedObjects = JsonSerializer.Serialize<SharedObjectModule[]>(s_Modules.ToArray(), Utils.SerializerOptions);
 
-            File.WriteAllText(p_Options.OutputDirectory, s_SerializedObjects);
+            File.WriteAllText(p_Options.OutputFile, s_SerializedObjects);
 
             return 0;
         }
