@@ -110,7 +110,7 @@ namespace stubtool.Generating
                     continue;
                 
                 // Generate the stub for the library
-                GenerateSharedObjectLibrarySource(s_SharedObjectModulePath, l_Library);
+                GenerateSharedObjectLibrarySource(s_SharedObjectModulePath, l_Library, p_Module.FileName);
 
                 // Compile the stub
                 if (!CompileSharedObjectLibraryStub(s_SharedObjectModulePath, l_Library))
@@ -120,7 +120,7 @@ namespace stubtool.Generating
             return true;
         }
 
-        private void GenerateSharedObjectLibrarySource(string p_OutputPath, SharedObjectLibrary p_Library)
+        private void GenerateSharedObjectLibrarySource(string p_OutputPath, SharedObjectLibrary p_Library, string p_ModuleName)
         {
             var s_FilePath = GetStubPath(p_OutputPath, p_Library.Name);
 
@@ -140,6 +140,12 @@ namespace stubtool.Generating
             s_Writer.WriteLine("# Use Intel syntax");
             s_Writer.WriteLine(".intel_syntax noprefix");
             s_Writer.WriteLine();
+            
+            // Write File Information
+            s_Writer.WriteLine($".section .openorbis.finfo.{p_ModuleName},\"ax\",%progbits");
+            s_Writer.WriteLine(".align 4");
+            
+            // Write Stubs information
             s_Writer.WriteLine("# Set the section that will be used later.");
             s_Writer.WriteLine($".section .openorbis.fstubs.{p_Library.Name},\"ax\",%progbits");
             s_Writer.WriteLine(".align 4");
