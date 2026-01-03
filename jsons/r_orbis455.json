@@ -149355,9 +149355,16 @@
         "Symbols": [
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "handle",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "6biw1XHTSqQ",
@@ -149369,9 +149376,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "handle",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisHmdEyeOffset*",
+                "Name": "left_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisHmdEyeOffset*",
+                "Name": "right_offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "BWY-qKM5hxE",
@@ -149397,9 +149420,16 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "data",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Yx\u002BCuF11D3Q",
@@ -149411,9 +149441,16 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisHmdDeviceInformation*",
+                "Name": "info",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "thDt9upZlp8",
@@ -149425,9 +149462,21 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "handle",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisHmdDeviceInformation*",
+                "Name": "info",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "1pxQfif1rkE",
@@ -149495,9 +149544,21 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "handle",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisHmdFieldOfView*",
+                "Name": "field_of_view",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "NPQwYFqi0bs",
@@ -149509,9 +149570,26 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "handle",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "data",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "unk",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "rU3HK9Q0r8o",
@@ -149551,9 +149629,16 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "const OrbisHmdInitializeParam*",
+                "Name": "param",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "s-J66ar9g50",
@@ -149565,9 +149650,16 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "const OrbisHmdInitializeParam*",
+                "Name": "param",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "K4KnH0QkT2c",
@@ -150139,9 +150231,16 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisHmdDeviceStatus*",
+                "Name": "status",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "PPCqsD8B5uM",
@@ -151147,9 +151246,31 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisUserServiceUserId",
+                "Name": "user_id",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "type",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "index",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisHmdOpenParam*",
+                "Name": "param",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "d2g5Ij7EUzo",
@@ -151786,9 +151907,16 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "reserved",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ao8NZ\u002BFRYJE",
@@ -151868,9 +151996,16 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisHmdSetupDialogResult*",
+                "Name": "result",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "6lVRHMV5LY0",
@@ -151910,9 +152045,16 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "const OrbisHmdSetupDialogParam*",
+                "Name": "param",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "NNgiV4T\u002BakU",
@@ -154666,9 +154808,26 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "const OrbisImeParam*",
+                "Name": "param",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "width",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "height",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ziPDcIjO0Vk",
@@ -154680,9 +154839,16 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+                {
+                  "ValueType": "Libraries::UserService::OrbisUserServiceUserId",
+                  "Name": "userId",
+                  "Description": ""
+                }
+              ]
+              ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "PMVehSlfZ94",
@@ -154708,9 +154874,21 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisUserServiceUserId",
+                "Name": "userId",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisImeKeyboardResourceIdArray*",
+                "Name": "resourceIdArray",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "dKadqZFgKKQ",
@@ -154722,9 +154900,21 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "Libraries::UserService::OrbisUserServiceUserId",
+                "Name": "userId",
+                "Description": ""
+              },
+              {
+                "ValueType": "const OrbisImeKeyboardParam*",
+                "Name": "param",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "eaFXjfJv3xs",
@@ -154778,9 +154968,21 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "const OrbisImeParam*",
+                "Name": "param",
+                "Description": ""
+              },
+              {
+                "ValueType": "const OrbisImeParamExtended*",
+                "Name": "extended",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "RPydv-Jr1bc",
@@ -154806,9 +155008,16 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisImeParam*",
+                "Name": "param",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "WmYDzdC4EHI",
@@ -154834,9 +155043,16 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "const OrbisImeCaret*",
+                "Name": "caret",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "WLxUN2WMim8",
@@ -154848,9 +155064,21 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "const char16_t*",
+                "Name": "text",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "length",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ieCNrVrzKd4",
@@ -154876,9 +155104,16 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisImeEventHandler",
+                "Name": "handler",
+                "Description": ""
+              }
+            ]
+            ,
             "Id": 0,
             "HexId": "0",
             "EncodedId": "-4GCfYdNF1s",
