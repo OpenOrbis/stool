@@ -124221,7 +124221,13 @@
             "$type": "symbol_function",
             "ReturnValueType": "void",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint64_t*",
+                "Name": "addr_frame_pointer",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "0dy4JtMUcMQ",
@@ -124233,9 +124239,50 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFiber*",
+                "Name": "fiber",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "name",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisFiberEntry",
+                "Name": "entry",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "arg_on_initialize",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "addr_context",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "size_context",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisFiberOptParam*",
+                "Name": "opt_param",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "build_version",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "hVYD7Ou2pCQ",
@@ -124249,7 +124296,48 @@
             "$type": "symbol_function",
             "ReturnValueType": "void",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFiber*",
+                "Name": "fiber",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "name",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisFiberEntry",
+                "Name": "entry",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "arg_on_initialize",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "addr_context",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "size_context",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisFiberOptParam*",
+                "Name": "opt_param",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "build_version",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "7\u002BOJIpko9RY",
@@ -124275,9 +124363,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFiber*",
+                "Name": "fiber",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisFiberInfo*",
+                "Name": "fiber_info",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "uq2Y5BFz0PE",
@@ -124289,9 +124388,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFiber**",
+                "Name": "fiber",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "p\u002BzLIOg27zU",
@@ -124317,9 +124422,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFiber*",
+                "Name": "fiber",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "name",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "JzyT91ucGDc",
@@ -124331,9 +124447,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint64_t",
+                "Name": "arg_on_return",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t*",
+                "Name": "arg_on_run",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "B0ZX2hx9DMw",
@@ -124345,9 +124472,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFiber*",
+                "Name": "fiber",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "arg_on_run_to",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t*",
+                "Name": "arg_on_return",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "a0LLrZWac0M",
@@ -124359,9 +124502,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t",
+                "Name": "flags",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Lcqty\u002BQNWFc",
@@ -124373,7 +124522,7 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Id": 0,
@@ -124387,9 +124536,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFiber*",
+                "Name": "fiber",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "arg_on_run_to",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t*",
+                "Name": "arg_on_run",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "PFT2S-tJ7Uk",
@@ -126815,9 +126980,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFontTextCharacter*",
+                "Name": "textCharacter",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t*",
+                "Name": "bidiLevel",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "6DFUkCwQLa8",
@@ -126843,9 +127019,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFontTextCharacter*",
+                "Name": "textCharacter",
+                "Description": ""
+              },
+              {
+                "ValueType": "void**",
+                "Name": "pTextOrder",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "mxgmMj-Mq-o",
@@ -126857,9 +127044,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "uint32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFontTextCharacter*",
+                "Name": "textCharacter",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "-P6X35Rq2-E",
@@ -126871,9 +127064,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "uint32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFontTextCharacter*",
+                "Name": "textCharacter",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "SaRlqtqaCew",
@@ -126885,9 +127084,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "OrbisFontTextCharacter*",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFontTextCharacter*",
+                "Name": "textCharacter",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "6Gqlv5KdTbU",
@@ -126899,7 +127104,7 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "OrbisFontTextCharacter*",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Id": 0,
@@ -127839,7 +128044,38 @@
             "$type": "symbol_function",
             "ReturnValueType": "void",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFontRenderSurface*",
+                "Name": "renderSurface",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "buffer",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "bufWidthByte",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "pixelSizeByte",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "widthPixel",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "heightPixel",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "gdUCnU0gHdI",
@@ -127853,7 +128089,33 @@
             "$type": "symbol_function",
             "ReturnValueType": "void",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFontRenderSurface*",
+                "Name": "renderSurface",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "x0",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "y0",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "w",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "h",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "vRxf4d0ulPs",
@@ -127865,9 +128127,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFontRenderSurface*",
+                "Name": "renderSurface",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisFontStyleFrame*",
+                "Name": "styleFrame",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "0hr-w30SjiI",
@@ -128117,9 +128390,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFontStyleFrame*",
+                "Name": "styleFrame",
+                "Description": ""
+              },
+              {
+                "ValueType": "float*",
+                "Name": "slantRatio",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "lOfduYnjgbo",
@@ -128131,9 +128415,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFontStyleFrame*",
+                "Name": "fontStyleFrame",
+                "Description": ""
+              },
+              {
+                "ValueType": "float*",
+                "Name": "weightXScale",
+                "Description": ""
+              },
+              {
+                "ValueType": "float*",
+                "Name": "weightYScale",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "mode",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "HIUdjR-\u002BWl8",
@@ -128159,9 +128464,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFontStyleFrame*",
+                "Name": "styleFrame",
+                "Description": ""
+              },
+              {
+                "ValueType": "float*",
+                "Name": "w",
+                "Description": ""
+              },
+              {
+                "ValueType": "float*",
+                "Name": "h",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "2QfqfeLblbg",
@@ -139904,9 +140225,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisGameLiveStreamingStatus*",
+                "Name": "status",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "CoPMx369EqM",
@@ -140738,9 +141065,25 @@
         "Symbols": [
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "SceKernelEqueue",
+                "Name": "eq",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "id",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "udata",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "b0xyllnVY-I",
@@ -140780,9 +141123,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t",
+                "Name": "workload_stream",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t*",
+                "Name": "workload",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ihxrbsoSKWc",
@@ -140808,9 +141162,40 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uintptr_t",
+                "Name": "addr",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "mask",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "cmp_func",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "ref",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ffrNQOshows",
@@ -140836,9 +141221,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint64_t",
+                "Name": "param1",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "workload_stream",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "5udAm\u002B6boVg",
@@ -141116,9 +141512,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "SceKernelEqueue",
+                "Name": "eq",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "id",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "PVT\u002BfuoS9gU",
@@ -141160,7 +141567,18 @@
             "$type": "symbol_function",
             "ReturnValueType": "void",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t",
+                "Name": "gnm_vqid",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "next_offs_dw",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "bX5IbRvECXk",
@@ -141174,7 +141592,23 @@
             "$type": "symbol_function",
             "ReturnValueType": "void",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t",
+                "Name": "gnm_vqid",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "next_offs_dw",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "workload_id",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "byXlqupd8cE",
@@ -141200,9 +141634,40 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "threads_x",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "threads_y",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "threads_z",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "flags",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "0BzLGljcwBo",
@@ -141214,9 +141679,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "data_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "flags",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Z43vKp5k7r0",
@@ -141228,9 +141714,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "VAddr",
+                "Name": "args",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "modifier",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "wED4ZXCFJT0",
@@ -141242,9 +141749,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "uint32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "nF6bFRUBRAU",
@@ -141256,9 +141774,40 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "index_count",
+                "Description": ""
+              },
+              {
+                "ValueType": "uintptr_t",
+                "Name": "index_addr",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "flags",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "type",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "HlTPoZ-oY7Y",
@@ -141270,9 +141819,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "index_count",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "flags",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "GGsn7jMTxw4",
@@ -141284,9 +141854,45 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "data_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "shader_stage",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "vertex_sgpr_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "instance_sgpr_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "flags",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ED9-Fjr8Ta4",
@@ -141298,9 +141904,55 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "data_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "max_count",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "count_addr",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "shader_stage",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "vertex_sgpr_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "instance_sgpr_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "flags",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "thbPcG7E7qk",
@@ -141312,9 +141964,50 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "data_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "max_count",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "shader_stage",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "vertex_sgpr_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "instance_sgpr_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "flags",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "5q95ravnueg",
@@ -141340,9 +142033,35 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "index_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "index_count",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "flags",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "oYM\u002BYzfCm2Y",
@@ -141354,9 +142073,45 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "data_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "shader_stage",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "vertex_sgpr_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "instance_sgpr_offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "flags",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "4v\u002BotIIdjqg",
@@ -141396,9 +142151,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "uint32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Idffwf3yh8s",
@@ -141410,9 +142176,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "uint32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "QhnyReteJ1M",
@@ -141424,9 +142201,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "uint32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "0H2vBYbTLHI",
@@ -141438,9 +142226,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "uint32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "yb2cRhagD1I",
@@ -141452,9 +142251,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "uint32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "8lH54sfjfmU",
@@ -141466,9 +142276,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "uint32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "im2ZuItabu4",
@@ -141648,9 +142469,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint64_t",
+                "Name": "workload",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Fa3x75OOLRA",
@@ -141760,9 +142587,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "SceKernelEvent*",
+                "Name": "ev",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "UoYY0DWMC0U",
@@ -142068,9 +142901,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "7qZVNgEu\u002BSY",
@@ -142082,9 +142926,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "marker",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "color",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "aPIZJTXC\u002BcU",
@@ -142096,9 +142961,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "marker",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "W1Etj-jlW7Y",
@@ -142124,9 +143005,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "marker",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "jiItzS6\u002B22g",
@@ -142152,9 +143049,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "vo_handle",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "buf_idx",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "1qXLHIpROPE",
@@ -142180,7 +143098,7 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "bool",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Id": 0,
@@ -142236,9 +143154,35 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t",
+                "Name": "pipe_id",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "queue_id",
+                "Description": ""
+              },
+              {
+                "ValueType": "VAddr",
+                "Name": "ring_base_addr",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "ring_size_dw",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "read_ptr_addr",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "29oKvKXzEZo",
@@ -142250,9 +143194,40 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t",
+                "Name": "pipe_id",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "queue_id",
+                "Description": ""
+              },
+              {
+                "ValueType": "VAddr",
+                "Name": "ring_base_addr",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "ring_size_dw",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "read_ptr_addr",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "pipePriority",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "A\u002BuGq\u002B3KFtQ",
@@ -142446,9 +143421,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "handle",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "name",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ZFqKFl23aMc",
@@ -142460,9 +143446,45 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "res_handle",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "owner_handle",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "addr",
+                "Description": ""
+              },
+              {
+                "ValueType": "size_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "name",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "res_type",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "user_data",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "nvEwfYAImTs",
@@ -142516,9 +143538,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "MYRtYhojKdA",
@@ -142656,9 +143689,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cs_regs",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "KXltnCwEJHQ",
@@ -142670,9 +143719,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cs_regs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "modifier",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Kx-h-nWQJ8A",
@@ -142684,9 +143754,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "shader_id",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "shader_modifier",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "X9Omw9dwv5M",
@@ -142698,9 +143789,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "shader_id",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "modifier",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "\u002BAFvOEXrKJk",
@@ -142712,9 +143824,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "es_regs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "shader_modifier",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "FUHG8sQ3R58",
@@ -142740,9 +143873,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "gs_regs",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "UJwNuMBcUAk",
@@ -142754,9 +143903,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "hs_regs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "param4",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "VJNjFtqiF5w",
@@ -142768,9 +143938,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "ls_regs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "shader_modifier",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "vckdzbQ46SI",
@@ -142782,9 +143973,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "ps_regs",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "bQVd5YzCal0",
@@ -142796,9 +144003,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "ps_regs",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "5uFKckiJYRM",
@@ -142880,9 +144103,35 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "prim_group_sz_minus_one",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "partial_vs_wave_mode",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "wd_switch_only_on_eop_mode",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "cFCp0NX8wf0",
@@ -142894,9 +144143,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "vs_regs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "shader_modifier",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "gAhCn6UiU4Y",
@@ -143538,9 +144808,55 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t",
+                "Name": "count",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t**",
+                "Name": "dcb_gpu_addrs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "dcb_sizes_in_bytes",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t**",
+                "Name": "ccb_gpu_addrs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "ccb_sizes_in_bytes",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "vo_handle",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "buf_idx",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "flip_mode",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "flip_arg",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "xbxNatawohc",
@@ -143552,9 +144868,60 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t",
+                "Name": "workload",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "count",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t**",
+                "Name": "dcb_gpu_addrs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "dcb_sizes_in_bytes",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t**",
+                "Name": "ccb_gpu_addrs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "ccb_sizes_in_bytes",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "vo_handle",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "buf_idx",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "flip_mode",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "flip_arg",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Ga6r7H6Y0RI",
@@ -143566,9 +144933,35 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t",
+                "Name": "count",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t**",
+                "Name": "dcb_gpu_addrs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "dcb_sizes_in_bytes",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t**",
+                "Name": "ccb_gpu_addrs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "ccb_sizes_in_bytes",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "zwY0YV91TTI",
@@ -143580,9 +144973,40 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t",
+                "Name": "workload",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "count",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t**",
+                "Name": "dcb_gpu_addrs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "dcb_sizes_in_bytes",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t**",
+                "Name": "ccb_gpu_addrs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "ccb_sizes_in_bytes",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "jRcI8VcgTz4",
@@ -143608,9 +145032,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t",
+                "Name": "vqid",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ArSg-TGinhk",
@@ -143664,9 +145094,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "gs_regs",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "nLM2i2\u002B65hA",
@@ -143678,9 +145124,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "ps_regs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "ls_hs_config",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "GNlx\u002By7xPdE",
@@ -143692,9 +145159,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "ps_regs",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "4MgRw-bVNQU",
@@ -143706,9 +145189,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "ps_regs",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "mLVL7N7BVBg",
@@ -143720,9 +145219,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t*",
+                "Name": "vs_regs",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "shader_modifier",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "V31V01UiScY",
@@ -143995,9 +145515,20 @@
         "Symbols": [
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "uint32_t*",
+                "Name": "cmdbuf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "size",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "pF1HQjbmQJ0",
