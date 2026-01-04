@@ -158352,9 +158352,30 @@
         "Symbols": [
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisJpegEncCreateParam*",
+                "Name": "param",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "memory",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "memory_size",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisJpegEncHandle*",
+                "Name": "handle",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "K\u002Brocojkr-I",
@@ -158366,9 +158387,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisJpegEncHandle",
+                "Name": "handle",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "j1LyMdaM\u002BC0",
@@ -158380,9 +158407,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisJpegEncHandle",
+                "Name": "handle",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisJpegEncEncodeParam*",
+                "Name": "param",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisJpegEncOutputInfo*",
+                "Name": "output_info",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "QbrU0cUghEM",
@@ -158394,9 +158437,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisJpegEncCreateParam*",
+                "Name": "param",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "o6ZgXfFdWXQ",
