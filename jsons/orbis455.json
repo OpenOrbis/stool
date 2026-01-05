@@ -33725,9 +33725,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "mqQMh1zPPT8",
@@ -33753,9 +33764,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "length",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ih4CD9-gghM",
@@ -34019,9 +34041,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "whence",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Oy6IpwgtYOk",
@@ -34047,9 +34085,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint16_t",
+                "Name": "mode",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "JGMio\u002B21L4c",
@@ -34229,9 +34278,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "buf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "nbytes",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ezv-RSBNKqI",
@@ -34243,9 +34313,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelIovec*",
+                "Name": "iov",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "iovcnt",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ZaRzaapAZwM",
@@ -35813,9 +35904,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "from",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "to",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "NN01qLRhiqU",
@@ -35827,9 +35929,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "c7ZnT7V1B98",
@@ -36149,9 +36257,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "E6ao34wPw\u002BU",
@@ -38002,9 +38121,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "mqQMh1zPPT8",
@@ -38030,9 +38160,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "length",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ih4CD9-gghM",
@@ -38867,9 +39008,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "whence",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Oy6IpwgtYOk",
@@ -38937,9 +39094,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint16_t",
+                "Name": "mode",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "JGMio\u002B21L4c",
@@ -39189,9 +39357,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "buf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "nbytes",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ezv-RSBNKqI",
@@ -39203,9 +39392,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelIovec*",
+                "Name": "iov",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "iovcnt",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ZaRzaapAZwM",
@@ -41445,9 +41655,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "from",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "to",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "NN01qLRhiqU",
@@ -41473,9 +41694,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "c7ZnT7V1B98",
@@ -41916,9 +42143,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "uWyW3v98sU4",
@@ -42785,9 +43018,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "kBwCPsYX-m4",
@@ -42813,9 +43057,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "length",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "VW3TVZiM4-E",
@@ -45345,9 +45600,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "whence",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "oib76F-12fk",
@@ -45907,9 +46178,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint16_t",
+                "Name": "mode",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "1-LFLmRFxxM",
@@ -46284,9 +46566,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelIovec*",
+                "Name": "iov",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "iovcnt",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "yTj62I7kw4s",
@@ -46635,9 +46938,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "from",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "to",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "52NcYU9\u002BlEo",
@@ -46726,9 +47040,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "naInUjYt3so",
@@ -47204,9 +47524,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "eV9wAD2riIA",
@@ -50277,9 +50608,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "E6ao34wPw\u002BU",
@@ -52683,9 +53025,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "mqQMh1zPPT8",
@@ -52711,9 +53064,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "length",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ih4CD9-gghM",
@@ -52977,9 +53341,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "whence",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Oy6IpwgtYOk",
@@ -53005,9 +53385,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint16_t",
+                "Name": "mode",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "JGMio\u002B21L4c",
@@ -53187,9 +53578,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "buf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "nbytes",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ezv-RSBNKqI",
@@ -53201,9 +53613,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelIovec*",
+                "Name": "iov",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "iovcnt",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ZaRzaapAZwM",
@@ -54771,9 +55204,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "from",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "to",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "NN01qLRhiqU",
@@ -54785,9 +55229,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "c7ZnT7V1B98",
@@ -55107,9 +55557,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "E6ao34wPw\u002BU",
@@ -57282,9 +57743,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "mqQMh1zPPT8",
@@ -57338,9 +57810,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "length",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ih4CD9-gghM",
@@ -58483,9 +58966,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "whence",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Oy6IpwgtYOk",
@@ -58581,9 +59080,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint16_t",
+                "Name": "mode",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "JGMio\u002B21L4c",
@@ -58903,9 +59413,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "buf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "nbytes",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ezv-RSBNKqI",
@@ -58917,9 +59448,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelIovec*",
+                "Name": "iov",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "iovcnt",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ZaRzaapAZwM",
@@ -61201,9 +61753,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "from",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "to",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "NN01qLRhiqU",
@@ -61257,9 +61820,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "c7ZnT7V1B98",
@@ -61714,9 +62283,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "uWyW3v98sU4",
@@ -62620,9 +63195,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "kBwCPsYX-m4",
@@ -62648,9 +63234,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "length",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "VW3TVZiM4-E",
@@ -65320,9 +65917,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "whence",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "oib76F-12fk",
@@ -65882,9 +66495,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint16_t",
+                "Name": "mode",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "1-LFLmRFxxM",
@@ -66259,9 +66883,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelIovec*",
+                "Name": "iov",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "iovcnt",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "yTj62I7kw4s",
@@ -66638,9 +67283,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "from",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "to",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "52NcYU9\u002BlEo",
@@ -66743,9 +67399,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "naInUjYt3so",
@@ -67316,9 +67978,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "eV9wAD2riIA",
@@ -70467,9 +71140,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "E6ao34wPw\u002BU",
@@ -73064,9 +73748,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "mqQMh1zPPT8",
@@ -73092,9 +73787,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "length",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ih4CD9-gghM",
@@ -73358,9 +74064,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "whence",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Oy6IpwgtYOk",
@@ -73386,9 +74108,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint16_t",
+                "Name": "mode",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "JGMio\u002B21L4c",
@@ -73568,9 +74301,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "buf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "nbytes",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ezv-RSBNKqI",
@@ -73582,9 +74336,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelIovec*",
+                "Name": "iov",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "iovcnt",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ZaRzaapAZwM",
@@ -75152,9 +75927,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "from",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "to",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "NN01qLRhiqU",
@@ -75166,9 +75952,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "c7ZnT7V1B98",
@@ -75488,9 +76280,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "E6ao34wPw\u002BU",
@@ -77341,9 +78144,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "mqQMh1zPPT8",
@@ -77369,9 +78183,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "length",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ih4CD9-gghM",
@@ -78206,9 +79031,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "whence",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Oy6IpwgtYOk",
@@ -78276,9 +79117,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint16_t",
+                "Name": "mode",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "JGMio\u002B21L4c",
@@ -78528,9 +79380,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "buf",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "nbytes",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ezv-RSBNKqI",
@@ -78542,9 +79415,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelIovec*",
+                "Name": "iov",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "iovcnt",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ZaRzaapAZwM",
@@ -80784,9 +81678,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "from",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "to",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "NN01qLRhiqU",
@@ -80812,9 +81717,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "c7ZnT7V1B98",
@@ -81255,9 +82166,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "uWyW3v98sU4",
@@ -82088,9 +83005,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "kBwCPsYX-m4",
@@ -82116,9 +83044,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "length",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "VW3TVZiM4-E",
@@ -84514,9 +85453,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "whence",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "oib76F-12fk",
@@ -85076,9 +86031,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint16_t",
+                "Name": "mode",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "1-LFLmRFxxM",
@@ -85453,9 +86419,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int64_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "int32_t",
+                "Name": "fd",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelIovec*",
+                "Name": "iov",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "iovcnt",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "offset",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "yTj62I7kw4s",
@@ -85804,9 +86791,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "from",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "to",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "52NcYU9\u002BlEo",
@@ -85895,9 +86893,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "naInUjYt3so",
@@ -86373,9 +87377,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "eV9wAD2riIA",
@@ -89440,9 +90455,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "OrbisKernelStat*",
+                "Name": "sb",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "E6ao34wPw\u002BU",
