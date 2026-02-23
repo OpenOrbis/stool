@@ -29,6 +29,11 @@
         /// The current symbol is a struct/union/enum type
         /// </summary>
         Struct,
+        
+        /// <summary>
+        /// The current symbol is a typedef
+        /// </summary>
+        Typedef,
 
         /// <summary>
         /// Total count of SharedObjectType

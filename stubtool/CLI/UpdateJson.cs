@@ -1,4 +1,6 @@
-﻿using CommandLine;
+﻿using System.Collections.Immutable;
+using System.Data;
+using CommandLine;
 using stubtool.Stubs;
 using System.Management.Automation;
 using System.Text.Json;
@@ -95,6 +97,8 @@ namespace stubtool.CLI
                 return -2;
             }
 
+            CombineModuleArrays(s_OriginalModule, s_IncomingModule, out var p_MergedModules, p_Options);
+
             // Compare the modules
             if (!CompareModules(s_OriginalModule[0], s_IncomingModule[0], out SharedObjectModule? s_MergedModule, p_Options))
             {
@@ -114,6 +118,65 @@ namespace stubtool.CLI
             }
 
             return 0;
+        }
+
+        private static void CombineModuleArrays(SharedObjectModule[] p_OriginalModules,
+            SharedObjectModule[] p_IncomingModules, out List<SharedObjectModule> p_MergedModules,
+            UpdateJsonOptions p_Options)
+        {
+            p_MergedModules = [];
+
+            // Each JSON has the original file names that exist
+            var s_OriginalFileNames = p_OriginalModules.Select(p_OriginalModule => p_OriginalModule.FileName).ToArray();
+            var s_IncomingFileNames = p_IncomingModules.Select(p_IncomingModule => p_IncomingModule.FileName).ToArray();
+
+            // Get the modules with the same file name
+            var s_MatchingFileNames =
+                s_OriginalFileNames.Intersect(s_IncomingFileNames, StringComparer.OrdinalIgnoreCase).ToArray();
+
+            // Get the original only file names
+            var s_OriginalOnlyFileNames =
+                s_OriginalFileNames.Except(s_IncomingFileNames, StringComparer.OrdinalIgnoreCase).ToArray();
+
+            // Get the incoming only file names
+            var s_IncomingOnlyFileNames =
+                s_IncomingFileNames.Except(s_OriginalFileNames, StringComparer.OrdinalIgnoreCase).ToArray();
+
+            // Add the differences between the two files
+            p_MergedModules.AddRange(p_IncomingModules.Where(p_Module =>
+                s_IncomingOnlyFileNames.Contains(p_Module.FileName, StringComparer.OrdinalIgnoreCase)));
+            
+            p_MergedModules.AddRange(p_OriginalModules.Where(p_Module =>
+                s_OriginalOnlyFileNames.Contains(p_Module.FileName, StringComparer.OrdinalIgnoreCase)));
+            
+            // Now we handle the matching names
+            foreach (var s_MatchedFileName in s_MatchingFileNames)
+            {
+                var s_OriginalModule = p_OriginalModules.Where(p_Module =>
+                        string.Compare(p_Module.FileName, s_MatchedFileName, StringComparison.OrdinalIgnoreCase) == 0)
+                    .ToArray();
+                
+                if (s_OriginalModule.Length != 1)
+                    throw new DuplicateNameException("Multiple original modules found.");
+
+                var s_IncomingModule = p_IncomingModules.Where(p_Module =>
+                        string.Compare(p_Module.FileName, s_MatchedFileName, StringComparison.OrdinalIgnoreCase) == 0)
+                    .ToArray();
+
+                if (s_IncomingModule.Length != 1)
+                    throw new DuplicateNameException("Multiple incoming modules found.");
+
+                if (!CompareModules(s_OriginalModule[0], s_IncomingModule[0], out var s_MergedModule, p_Options))
+                {
+                    Console.WriteLine($"{s_MatchedFileName} module not successfully merged.");
+                    continue;
+                }
+
+                if (s_MergedModule is null)
+                    continue;
+                
+                p_MergedModules.Add(s_MergedModule);
+            }
         }
 
         private static bool CompareModules(SharedObjectModule p_OriginalModule, SharedObjectModule p_IncomingModule, out SharedObjectModule? p_MergedModule, UpdateJsonOptions p_Options)
@@ -141,81 +204,114 @@ namespace stubtool.CLI
             {
                 FileName = p_IncomingModule.FileName,
                 Name = p_IncomingModule.Name,
+                // Set the min version to the lowest version
+                MinVersion = p_IncomingModule.MinVersion < p_OriginalModule.MinVersion ? p_IncomingModule.MinVersion : p_OriginalModule.MinVersion,
+                // Set the maximum version to the highest version
+                MaxVersion = p_IncomingModule.MaxVersion > p_OriginalModule.MaxVersion ? p_IncomingModule.MaxVersion : p_OriginalModule.MaxVersion
             };
 
-            // Set the min version to the lowest version
-            if (p_IncomingModule.MinVersion < p_OriginalModule.MinVersion)
-                s_MergedModule.MinVersion = p_IncomingModule.MinVersion;
-            else
-                s_MergedModule.MinVersion = p_OriginalModule.MinVersion;
+            var s_OriginalLibraryNames = p_OriginalModule.Libraries.Select(p_Library => p_Library.Name).ToArray();
+            var s_IncomingLibraryNames = p_IncomingModule.Libraries.Select(p_Library => p_Library.Name).ToArray();
+            
+            var s_MatchingLibraryNames = s_OriginalLibraryNames.Intersect(s_IncomingLibraryNames, StringComparer.OrdinalIgnoreCase).ToArray();
+            var s_OriginalOnlyLibraryNames = s_OriginalLibraryNames.Except(s_IncomingLibraryNames, StringComparer.OrdinalIgnoreCase).ToArray();
+            var s_IncomingOnlyLibraryNames = s_IncomingLibraryNames.Except(s_OriginalLibraryNames).ToArray();
+            
+            // Add the differences between the two files
+            s_MergedModule.Libraries.AddRange(p_IncomingModule.Libraries.Where(p_Library =>
+                s_IncomingOnlyLibraryNames.Contains(p_Library.Name, StringComparer.OrdinalIgnoreCase)));
+            
+            s_MergedModule.Libraries.AddRange(p_OriginalModule.Libraries.Where(p_Library =>
+                s_OriginalOnlyLibraryNames.Contains(p_Library.Name, StringComparer.OrdinalIgnoreCase)));
 
-            // Set the maximum version to the highest version
-            if (p_IncomingModule.MaxVersion > p_OriginalModule.MaxVersion)
-                s_MergedModule.MaxVersion = p_IncomingModule.MaxVersion;
-            else
-                s_MergedModule.MaxVersion = p_OriginalModule.MaxVersion;
-
-
-            // I'm tired and don't know what the fuck I'm doing
-            // the long and short of what I want to do is
-            // I want to get a difference between libraries/symbols that exist in one and not the other
-            // as well as matched
-            // go through all of the matched, and update the firmware versions if they differ
-            // and then if their descriptions, types, arguments, etc differ then prompt
-            // once the prompt has been answered then add it to our merged with the specified minmax firmwares
-            // profit?
-            var s_MatchedLibraries = new List<SharedObjectLibrary>();
-            var s_NewLibraries = new List<SharedObjectLibrary>();
-            var s_RemovedLibraries = new List<SharedObjectLibrary>();
-
-            foreach (var s_Library in p_OriginalModule.Libraries)
+            // Go over all matched library names
+            foreach (var s_MatchedLibraryName in s_MatchingLibraryNames)
             {
-                var s_IncomingLibrary = p_IncomingModule.Libraries.FirstOrDefault(p_Library => p_Library.Name == s_Library.Name);
-                if (s_IncomingLibrary is null)
-                {
-                    s_RemovedLibraries.Add(s_Library);
-                    continue;
-                }
+                var s_OriginalLibraries = p_OriginalModule.Libraries.Where(p_Library =>
+                        string.Compare(p_Library.Name, s_MatchedLibraryName, StringComparison.OrdinalIgnoreCase) == 0)
+                    .ToArray();
+                
+                if (s_OriginalLibraries.Length != 1)
+                    throw new DuplicateNameException("Multiple original libraries found.");
 
-                s_MatchedLibraries.Add(s_Library);
-            }
-
-            foreach (var s_Library in p_IncomingModule.Libraries)
-            {
-                var s_OriginalLibrary = p_OriginalModule.Libraries.FirstOrDefault(p_Library => p_Library.Name == s_Library.Name);
-                if (s_OriginalLibrary is null)
-                {
-                    s_NewLibraries.Add(s_Library);
-                    continue;
-                }
-            }
-
-            // Process matched libraries - merge their symbols
-            foreach (var s_OriginalLibrary in s_MatchedLibraries)
-            {
-                var s_IncomingLibrary = p_IncomingModule.Libraries.First(p_Library => p_Library.Name == s_OriginalLibrary.Name);
-                var s_MergedLibrary = MergeLibraries(s_OriginalLibrary, s_IncomingLibrary);
+                var s_IncomingLibraries = p_IncomingModule.Libraries.Where(p_Library =>
+                        string.Compare(p_Library.Name, s_MatchedLibraryName, StringComparison.OrdinalIgnoreCase) == 0)
+                    .ToArray();
+                
+                if (s_IncomingLibraries.Length != 1)
+                    throw new  DuplicateNameException("Multiple incoming libraries found.");
+                
+                var s_MergedLibrary = MergeLibraries(s_OriginalLibraries[0], s_IncomingLibraries[0], p_Options);
+                
                 s_MergedModule.Libraries.Add(s_MergedLibrary);
             }
-
-            // Add new libraries (only exist in incoming)
-            foreach (var s_NewLibrary in s_NewLibraries)
-            {
-                s_MergedModule.Libraries.Add(s_NewLibrary);
-            }
-
-            // Add removed libraries (only exist in original) - keep them for backward compatibility
-            foreach (var s_RemovedLibrary in s_RemovedLibraries)
-            {
-                s_MergedModule.Libraries.Add(s_RemovedLibrary);
-            }
-
+            
             p_MergedModule = s_MergedModule;
             return true;
         }
 
-        private static SharedObjectLibrary MergeLibraries(SharedObjectLibrary p_OriginalLibrary, SharedObjectLibrary p_IncomingLibrary)
+        private static bool PromptBrief(string p_Name, string p_Original, string p_Incoming, out string p_Output)
         {
+            p_Output = string.Empty;
+
+            for (;;)
+            {
+                Console.WriteLine($"[CONFLICT] {p_Name} Brief.");
+                Console.WriteLine($"[CONFLICT] Original: \"{p_Original}\"");
+                Console.WriteLine($"[CONFLICT] Incoming: \"{p_Incoming}\"");
+
+                Console.WriteLine();
+                Console.WriteLine("1.) Original (default), 2.) Incoming, 3.) Custom, 4.) Blank");
+            
+                var s_Choice = Console.ReadLine();
+
+                switch (s_Choice)
+                {
+                    case "1":
+                        p_Output = p_Original;
+                        break;
+                    case "2":
+                        p_Output = p_Incoming;
+                        break;
+                    case "3":
+                        Console.WriteLine("Enter a new brief:");
+                        p_Output = Console.ReadLine() ?? string.Empty;
+                        break;
+                    case "4":
+                        p_Output = string.Empty;
+                        break;
+                    default:
+                        continue;
+                }
+
+                return true;
+            }
+        }
+
+        private static SharedObjectLibrary MergeLibraries(SharedObjectLibrary p_OriginalLibrary, SharedObjectLibrary p_IncomingLibrary, UpdateJsonOptions p_Options)
+        {
+            // The library name should be identical between the two
+            var s_LibraryName = p_OriginalLibrary.Name;
+            
+            // Start with the original library semver
+            SemanticVersion s_SemVer = new SemanticVersion(p_OriginalLibrary.SemVer);
+            
+            // If the incoming library semver was newer, set it
+            // TODO: Should we break this up to min/max?
+            if (p_OriginalLibrary.SemVer != p_IncomingLibrary.SemVer)
+                s_SemVer = p_IncomingLibrary.SemVer > p_OriginalLibrary.SemVer
+                ? p_IncomingLibrary.SemVer
+                : p_OriginalLibrary.SemVer;
+            
+            // TODO: Do the thing
+            var s_Brief = p_OriginalLibrary.Brief;
+            if (p_OriginalLibrary.Brief != p_IncomingLibrary.Brief)
+            {
+                if (p_Options.Prompt)
+                    PromptBrief(s_LibraryName, p_OriginalLibrary.Name, p_IncomingLibrary.Name, out var s_OutputBrief);
+            }
+            
+            
             var s_MergedLibrary = new SharedObjectLibrary
             {
                 Name = p_OriginalLibrary.Name,
