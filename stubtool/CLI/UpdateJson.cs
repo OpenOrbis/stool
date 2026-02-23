@@ -250,13 +250,14 @@ namespace stubtool.CLI
             return true;
         }
 
-        private static bool PromptBrief(string p_Name, string p_Original, string p_Incoming, out string p_Output)
+        private static bool Prompt<T>(string p_Name, string p_FieldName, T p_Original, T p_Incoming, out T p_Output)
         {
-            p_Output = string.Empty;
-
+            // Eh, will this crash? The world may never know
+            p_Output = default(T)!;
+            
             for (;;)
             {
-                Console.WriteLine($"[CONFLICT] {p_Name} Brief.");
+                Console.WriteLine($"[CONFLICT] {p_Name} {p_FieldName}.");
                 Console.WriteLine($"[CONFLICT] Original: \"{p_Original}\"");
                 Console.WriteLine($"[CONFLICT] Incoming: \"{p_Incoming}\"");
 
@@ -274,11 +275,11 @@ namespace stubtool.CLI
                         p_Output = p_Incoming;
                         break;
                     case "3":
-                        Console.WriteLine("Enter a new brief:");
-                        p_Output = Console.ReadLine() ?? string.Empty;
+                        Console.WriteLine($"Enter a new {p_FieldName}:");
+                        //p_Output = Console.ReadLine() ?? string.Empty;
                         break;
                     case "4":
-                        p_Output = string.Empty;
+                        p_Output = default(T)!;
                         break;
                     default:
                         continue;
@@ -308,19 +309,31 @@ namespace stubtool.CLI
             if (p_OriginalLibrary.Brief != p_IncomingLibrary.Brief)
             {
                 if (p_Options.Prompt)
-                    PromptBrief(s_LibraryName, p_OriginalLibrary.Name, p_IncomingLibrary.Name, out var s_OutputBrief);
+                    Prompt(s_LibraryName, nameof(p_OriginalLibrary.Brief), p_OriginalLibrary.Name, p_IncomingLibrary.Name, out  s_Brief);
             }
-            
+
+            var s_Exported = p_OriginalLibrary.Exported;
+            if (p_OriginalLibrary.Exported != p_IncomingLibrary.Exported)
+            {
+                if (p_Options.Prompt)
+                    Prompt(s_LibraryName, nameof(p_OriginalLibrary.Exported), p_OriginalLibrary.Exported, p_IncomingLibrary.Exported, out s_Exported);
+            }
+
+            var s_Description = p_OriginalLibrary.Description;
+            if (p_OriginalLibrary.Description != p_IncomingLibrary.Description)
+            {
+                if (p_Options.Prompt)
+                    Prompt(s_LibraryName, nameof(p_OriginalLibrary.Description), p_OriginalLibrary.Description, p_IncomingLibrary.Description, out s_Description);
+            }
             
             var s_MergedLibrary = new SharedObjectLibrary
             {
-                Name = p_OriginalLibrary.Name,
+                Name = s_LibraryName,
                 // Use the newer version (incoming is typically newer)
-                SemVer = p_IncomingLibrary.SemVer > p_OriginalLibrary.SemVer 
-                    ? p_IncomingLibrary.SemVer : p_OriginalLibrary.SemVer,
-                Exported = p_OriginalLibrary.Exported || p_IncomingLibrary.Exported,
-                Brief = !string.IsNullOrEmpty(p_IncomingLibrary.Brief) ? p_IncomingLibrary.Brief : p_OriginalLibrary.Brief,
-                Description = !string.IsNullOrEmpty(p_IncomingLibrary.Description) ? p_IncomingLibrary.Description : p_OriginalLibrary.Description
+                SemVer = s_SemVer,
+                Exported = s_Exported,
+                Brief = s_Brief ?? string.Empty,
+                Description = s_Description ?? string.Empty
             };
 
             // Track symbols: matched, new from incoming, only in original
