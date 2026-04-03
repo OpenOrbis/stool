@@ -387,8 +387,189 @@ namespace stubtool.CLI
             return s_MergedLibrary;
         }
 
+        private static SharedObjectSymbolFunction? MergeFunction(SharedObjectSymbolFunction p_Original,
+            SharedObjectSymbolFunction p_Incoming)
+        {
+            var s_MergedFunction = new SharedObjectSymbolFunction();
+            
+            // Merge all the base class stuff
+            if (!MergeObjectSymbol(p_Original, p_Incoming, s_MergedFunction))
+            {
+                // TODO: More descriptive error message
+                Console.WriteLine("");
+                return null;
+            }
+
+            if (p_Original.ReturnValueType != p_Incoming.ReturnValueType)
+            {
+                if (Prompt($"{p_Original.EncodedId}'s {nameof(p_Original.ReturnValueType)}",
+                        nameof(p_Incoming.ReturnValueType), p_Original.ReturnValueType, p_Incoming.ReturnValueType,
+                        out var s_Merged))
+                    s_MergedFunction.ReturnValueType = s_Merged;
+            }
+            else
+            {
+                s_MergedFunction.ReturnValueType = p_Incoming.ReturnValueType;
+            }
+
+            if (p_Original.ReturnValueDescription != p_Incoming.ReturnValueDescription)
+            {
+                if (Prompt($"{p_Original.EncodedId}'s {nameof(p_Original.ReturnValueDescription)}", nameof(p_Incoming.ReturnValueDescription), p_Original.ReturnValueDescription, p_Incoming.ReturnValueDescription, out var s_Merged))
+                    s_MergedFunction.ReturnValueDescription = s_Merged;
+            }
+            else
+            {
+                s_MergedFunction.ReturnValueDescription = p_Incoming.ReturnValueDescription;
+            }
+
+            // Check the arguments count
+            if (p_Original.Arguments.Count != p_Incoming.Arguments.Count)
+            {
+                // Log that we are in a situation
+                Console.WriteLine($"Incoming args count {p_Original.Arguments.Count} != Incoming args count {p_Incoming.Arguments.Count}");
+                
+                // If the original doesn't have any arguments and incoming does set the incoming as default (should we do this or prompt?)
+                if (p_Original.Arguments.Count == 0 && p_Incoming.Arguments.Count != 0)
+                    s_MergedFunction.Arguments = p_Incoming.Arguments;
+                else if (p_Original.Arguments.Count != 0 && p_Incoming.Arguments.Count == 0) // Handle the inverse
+                    s_MergedFunction.Arguments = p_Original.Arguments;
+            }
+            else if (p_Original.Arguments.Count != 0 && p_Original.Arguments.Count == p_Incoming.Arguments.Count)
+            {
+                // Handle the case where we have mis-matching arguments, but the same count
+
+                for (var l_ArgIndex = 0; l_ArgIndex < p_Original.Arguments.Count; ++l_ArgIndex)
+                {
+                    var s_OriginalArgument = p_Original.Arguments[l_ArgIndex];
+                    var s_IncomingArgument = p_Incoming.Arguments[l_ArgIndex];
+                    var s_MergedArgument = new SharedObjectSymbolFunctionArgument();
+
+                    if (s_OriginalArgument.ValueType != s_IncomingArgument.ValueType)
+                    {
+                        if (!Prompt(s_OriginalArgument.Name, nameof(s_OriginalArgument.ValueType), s_OriginalArgument.ValueType,
+                                s_IncomingArgument.ValueType, out var s_Merged))
+                            s_MergedArgument.ValueType = s_Merged;
+                    }
+                    else
+                    {
+                        s_MergedArgument.ValueType =  s_OriginalArgument.ValueType;
+                    }
+
+                    if (s_OriginalArgument.Name != s_IncomingArgument.Name)
+                    {
+                        if (!Prompt(s_OriginalArgument.Name, nameof(s_OriginalArgument.Name), s_OriginalArgument.Name, s_IncomingArgument.Name, out var s_Merged))
+                            s_MergedArgument.Name = s_Merged;
+                    }
+                    else
+                    {
+                        s_MergedArgument.Name = s_OriginalArgument.Name;
+                    }
+
+                    if (s_OriginalArgument.Description != s_IncomingArgument.Description)
+                    {
+                        if (!Prompt(s_OriginalArgument.Name, nameof(s_OriginalArgument.Description), s_OriginalArgument.Description, s_IncomingArgument.Description, out var s_Merged))
+                            s_MergedArgument.Description = s_Merged;
+                    }
+                    else
+                    {
+                        s_MergedArgument.Description = s_OriginalArgument.Description;
+                    }
+                    
+                    s_MergedFunction.Arguments.Add(s_MergedArgument);
+                }
+            }
+            
+            return s_MergedFunction;
+        }
+
+        private static bool MergeObjectSymbol(SharedObjectSymbol p_Original,
+            SharedObjectSymbol p_Incoming, SharedObjectSymbol p_MergedFunction)
+        {
+            if (p_Original.GetType() != p_Incoming.GetType())
+            {
+                // TODO: More descriptive information
+                Console.WriteLine("Type mismatch.");
+                return false;
+            }
+
+            if (p_Original.Id != p_Incoming.Id)
+            {
+                if (Prompt($"{p_Original.EncodedId}'s {nameof(p_Original.Id)}", nameof(p_Incoming.Id), p_Original.Id, p_Incoming.Id, out var s_MergedId))
+                    p_MergedFunction.Id = s_MergedId;
+            }
+            else
+            {
+                p_MergedFunction.Id =  p_Original.Id;
+            }
+            
+            if (p_Original.EncodedId != p_Incoming.EncodedId)
+            {
+                if (Prompt($"{p_Original.EncodedId}'s {nameof(p_Original.EncodedId)}", nameof(p_Incoming.EncodedId), p_Original.EncodedId, p_Incoming.EncodedId, out var s_Merged))
+                    p_MergedFunction.EncodedId = s_Merged;
+            }
+            else
+            {
+                p_MergedFunction.EncodedId = p_Original.EncodedId;
+            }
+            
+            if (p_Original.Name != p_Incoming.Name)
+            {
+                if (Prompt($"{p_Original.EncodedId}'s {nameof(p_Original.Name)}", nameof(p_Incoming.Name), p_Original.Name, p_Incoming.Name, out var s_MergedName))
+                    p_MergedFunction.Name = s_MergedName;
+            }
+            else
+            {
+                p_MergedFunction.Name = p_Original.Name;
+            }
+            
+            if (p_Original.Description != p_Incoming.Description)
+            {
+                if (Prompt($"{p_Original.EncodedId}'s {nameof(p_Original.Description)}", nameof(p_Incoming.Description), p_Original.Description, p_Incoming.Description, out var s_Merged))
+                    p_MergedFunction.Description = s_Merged;
+            }
+            else
+            {
+                p_MergedFunction.Description = p_Incoming.Description;
+            }
+            
+            if (p_Original.SymbolType != p_Incoming.SymbolType)
+            {
+                if (Prompt($"{p_Original.EncodedId}'s {nameof(p_Original.SymbolType)}", nameof(p_Incoming.SymbolType), p_Original.SymbolType, p_Incoming.SymbolType, out var s_Merged))
+                    p_MergedFunction.SymbolType = s_Merged;
+            }
+            else
+            {
+                p_MergedFunction.SymbolType = p_Incoming.SymbolType;
+            }
+            
+            if (p_Original.MinVer != p_Incoming.MinVer)
+            {
+                if (Prompt($"{p_Original.EncodedId}'s {nameof(p_Original.MinVer)}", nameof(p_Incoming.MinVer), p_Original.MinVer, p_Incoming.MinVer, out var s_Merged))
+                    p_MergedFunction.MinVer = s_Merged;
+            }
+            else
+            {
+                p_MergedFunction.MinVer = p_Incoming.MinVer;
+            }
+            
+            if (p_Original.MaxVer != p_Incoming.MaxVer)
+            {
+                if (Prompt($"{p_Original.EncodedId}'s {nameof(p_Original.MaxVer)}", nameof(p_Incoming.MaxVer), p_Original.MaxVer, p_Incoming.MaxVer, out var s_Merged))
+                    p_MergedFunction.MaxVer = s_Merged;
+            }
+            else
+            {
+                p_MergedFunction.MaxVer = p_Incoming.MaxVer;
+            }
+
+            return true;
+        }
+
         private static SharedObjectSymbol MergeSymbols(SharedObjectSymbol p_OriginalSymbol, SharedObjectSymbol p_IncomingSymbol)
         {
+            // TODO: Call Merge Symbol
+            // MergeObjectSymbol(p_OriginalSymbol, p_IncomingSymbol, p_IncomingSymbol);
+            
             // Create a copy of the incoming symbol as base (newer data preferred)
             SharedObjectSymbol s_MergedSymbol = p_IncomingSymbol.SymbolType switch
             {
