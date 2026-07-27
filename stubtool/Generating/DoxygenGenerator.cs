@@ -172,7 +172,7 @@ namespace stubtool.Generating
             p_Writer.WriteLine("/**");
             p_Writer.WriteLine($" * {p_Data.Description}");
             p_Writer.WriteLine("*/");
-            p_Writer.WriteLine($"{p_Data.ValueType} {p_Data.Name};");
+            p_Writer.WriteLine($"extern {p_Data.ValueType} {p_Data.Name};");
             p_Writer.WriteLine();
         }
 
