@@ -48,8 +48,26 @@ namespace stubtool.Generating
                     - Check for clang
                     - For each module (in parallel, they're independent):
                         - Write one .S per stub symbol (not per library)
-                        - Batch-compile all of a module's stub .S files in one clang invocation
-                    - Archive each module's compiled stubs into <module>_stub.a
+                        - For each exported library in the module, link that library's stub .S
+                          files into its own real ET_DYN shared object (<library>_stub.so) in a
+                          single clang invocation
+
+                SLOP: this used to be "compile each .S to a relocatable .o (via clang -c), archive
+                the module's .o's into <module>_stub.a" - kept below, commented out, for reference.
+                Switched to actually linking a real shared object per library (dropping clang's -c)
+                after prototyping proved the standard linker (lld) already does everything
+                create-fself-cpp2 was otherwise reverse-engineering and hand-patching: linking a
+                caller against a real .so with these stub symbols produces genuine `call sym@plt`
+                sites (with real .plt/.got.plt and R_X86_64_JUMP_SLOT relocations, byte-identical
+                to the PLT trampoline shape already confirmed against real Sony OELFs) and genuine
+                GOT-indirect `mov` loads (with real R_X86_64_GLOB_DAT relocations) for object
+                references - entirely for free, with no post-link binary patching needed. A static
+                archive of real function bodies can never produce this: the linker only emits PLT/
+                GOT indirection when a symbol resolves against an actual dynamic dependency, not a
+                locally-linked-in archive member. This also makes the one-.S-per-symbol split
+                (originally added to fix static-archive whole-member over-linking) no longer load-
+                bearing - real dynamic symbol resolution only pulls in what's actually referenced
+                regardless of file layout - but it's left as-is since it doesn't hurt anything.
             */
 
             if(!Utils.CheckForClang())
@@ -88,11 +106,10 @@ namespace stubtool.Generating
                 return false;
             }
 
-            if (!ArchiveSharedObjects())
-            {
-                Console.WriteLine("Could not archive shared object stubs.");
-                return false;
-            }
+            // SLOP: used to be `if (!ArchiveSharedObjects()) { ... }` here - each module's stub
+            // .S files are now linked directly into a real <module>_stub.so by
+            // CompileSharedObjectModuleStubs, so there's no separate archive-of-.o's step left to
+            // run. ArchiveSharedObjects() is kept below, commented out, for reference.
 
             return true;
         }
@@ -100,11 +117,18 @@ namespace stubtool.Generating
         /// <summary>
         /// Generates and compiles the stubs for a single shared object (module)
         ///
-        /// Every exported library's symbols are written out as one .S file per symbol so that
-        /// ordinary archive-member-level linking only pulls in the symbols a project actually
-        /// references, then all of a module's stub sources are compiled together in as few clang
-        /// invocations as possible (one, unless the response file mechanism itself needs to fall
-        /// back).
+        /// Every exported library's symbols are written out as one .S file per symbol, then each
+        /// library's stub sources are linked into their own real shared object,
+        /// &lt;library&gt;_stub.so - one .so per library, not per module. This isn't just an
+        /// organizational choice: real module metadata (jsons/orbis455.json) genuinely declares
+        /// the same C symbol name under multiple sibling libraries within one module (e.g.
+        /// `sem_setname`/`sceKernelSetProcessProperty`/etc. exist under both `libkernel` and
+        /// `libkernel_psmkit`) - confirmed the hard way, linking one .so per *module* instead hit
+        /// real "multiple definition" errors from ld. Per-library granularity also matches the
+        /// `.openorbis.fstubs.&lt;library&gt;` section naming this project already keys off of
+        /// everywhere else, so a symbol's library attribution (and thus its NID, which can
+        /// legitimately differ between sibling libraries) is preserved exactly rather than
+        /// collapsed.
         /// </summary>
         /// <param name="p_Module">SharedObjectModule</param>
         private bool GenereateSharedObjectModule(SharedObjectModule p_Module)
@@ -113,23 +137,23 @@ namespace stubtool.Generating
             if (!Directory.Exists(s_SharedObjectModulePath))
                 Directory.CreateDirectory(s_SharedObjectModulePath);
 
-            var s_StubSourcePaths = new List<string>();
-
-            // Iterate each library in the shared object, writing one .S per stub symbol
+            // Iterate each library in the shared object, writing one .S per stub symbol and
+            // linking each library's sources into its own <library>_stub.so
             foreach (var l_Library in p_Module.Libraries)
             {
                 // Skip over any libraries that are not exported
                 if (!l_Library.Exported)
                     continue;
 
-                s_StubSourcePaths.AddRange(GenerateSharedObjectLibrarySource(s_SharedObjectModulePath, l_Library, p_Module.FileName));
+                var s_StubSourcePaths = GenerateSharedObjectLibrarySource(s_SharedObjectModulePath, l_Library, p_Module.FileName);
+                if (s_StubSourcePaths.Count == 0)
+                    continue;
+
+                if (!CompileSharedObjectModuleStubs(s_SharedObjectModulePath, l_Library.Name, s_StubSourcePaths))
+                    return false;
             }
 
-            if (s_StubSourcePaths.Count == 0)
-                return true;
-
-            // Compile every stub symbol source generated for this module in one batched invocation
-            return CompileSharedObjectModuleStubs(s_SharedObjectModulePath, s_StubSourcePaths);
+            return true;
         }
 
         /// <summary>
@@ -286,17 +310,87 @@ namespace stubtool.Generating
         }
 
         /// <summary>
-        /// Compiles every stub symbol .S file generated for a module in one clang invocation.
+        /// Links every stub symbol .S file generated for a library directly into one real ET_DYN
+        /// shared object, &lt;library&gt;_stub.so (inside the owning module's output directory),
+        /// in a single clang invocation.
         ///
         /// The file list is passed via an @-response-file rather than directly on the command
-        /// line: a module like libc now generates thousands of per-symbol .S files, and a flat
+        /// line: a library like libc now generates thousands of per-symbol .S files, and a flat
         /// argument string/list of that size risks exceeding Windows' ~32767-char command-line
-        /// limit. clang is given no -o, so (confirmed empirically) it writes one .o per input
-        /// file, named from each input's basename, into the process's working directory - so the
-        /// working directory is set to the module's output directory and each resulting .o is
-        /// renamed to .so to keep the existing extension convention.
+        /// limit. Unlike the old -c (compile-only) approach, clang is given -shared -o directly,
+        /// so it assembles every input and links them into the final shared object itself - no
+        /// separate archive step needed.
         /// </summary>
-        private bool CompileSharedObjectModuleStubs(string p_ModuleOutputPath, List<string> p_StubSourcePaths)
+        private bool CompileSharedObjectModuleStubs(string p_ModuleOutputPath, string p_LibraryName, List<string> p_StubSourcePaths)
+        {
+            string? s_ResponseFilePath = null;
+
+            try
+            {
+                var s_OutputSharedObjectPath = Path.Combine(p_ModuleOutputPath, $"{p_LibraryName}_stub.so");
+                var s_SoName = $"{p_LibraryName}_stub.so";
+
+                s_ResponseFilePath = Path.Combine(p_ModuleOutputPath, $".link_stubs.{p_LibraryName}.rsp");
+                File.WriteAllLines(s_ResponseFilePath, p_StubSourcePaths.Select(p_Path => $"\"{p_Path}\""));
+
+                var s_ClangLinkInfo = new ProcessStartInfo()
+                {
+                    FileName = "clang",
+                    WorkingDirectory = p_ModuleOutputPath,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                };
+
+                s_ClangLinkInfo.ArgumentList.Add("--target=x86_64-pc-freebsd12-elf");
+                s_ClangLinkInfo.ArgumentList.Add("-shared");
+                s_ClangLinkInfo.ArgumentList.Add("-ffreestanding");
+                s_ClangLinkInfo.ArgumentList.Add("-nostdlib");
+                s_ClangLinkInfo.ArgumentList.Add("-fno-builtin");
+                s_ClangLinkInfo.ArgumentList.Add("-fPIC");
+                s_ClangLinkInfo.ArgumentList.Add($"-Wl,-soname,{s_SoName}");
+                s_ClangLinkInfo.ArgumentList.Add("-o");
+                s_ClangLinkInfo.ArgumentList.Add(s_OutputSharedObjectPath);
+                s_ClangLinkInfo.ArgumentList.Add($"@{s_ResponseFilePath}");
+
+                // Start the process
+                using var s_ClangProcess = Process.Start(s_ClangLinkInfo);
+
+                // Validate process was created
+                if (s_ClangProcess is null)
+                    return false;
+
+                // Wait for the process to close
+                var s_CompilerOutput = s_ClangProcess.StandardOutput.ReadToEnd();
+                var s_CompilerError = s_ClangProcess.StandardError.ReadToEnd();
+                s_ClangProcess.WaitForExit();
+
+                // Check the return code
+                if (s_ClangProcess.ExitCode != 0)
+                {
+                    Console.WriteLine($"Linking failed:\r\n\tOutput: ({s_CompilerOutput})\r\n\tError: ({s_CompilerError}).");
+                    return false;
+                }
+            }
+            catch (Exception p_Exception)
+            {
+                Console.WriteLine($"Error linking stubs in ({p_ModuleOutputPath}) ex: ({p_Exception.Message}).");
+                return false;
+            }
+            finally
+            {
+                if (s_ResponseFilePath is not null && File.Exists(s_ResponseFilePath))
+                    File.Delete(s_ResponseFilePath);
+            }
+
+            return true;
+        }
+
+        // SLOP: original static-archive implementation, kept for reference (see the comment in
+        // Generate() above for why this was replaced). Not called from anywhere anymore.
+        /*
+        private bool CompileSharedObjectModuleStubs_Original(string p_ModuleOutputPath, List<string> p_StubSourcePaths)
         {
             string? s_ResponseFilePath = null;
 
@@ -447,20 +541,33 @@ namespace stubtool.Generating
             }
             return true;
         }
+        */
 
         private string GetNormalizedPath(string p_OutputPath, string p_SharedObjectName)
         {
             return Path.Combine(p_OutputPath, p_SharedObjectName.ToLower().Replace(".sprx", string.Empty).Replace(".prx", string.Empty).Replace(".sdll", string.Empty).Replace(".dll", string.Empty)).Replace("\\", "/");
         }
 
+        // SLOP: these used to route through GetNormalizedPath (which lowercases), same as module/
+        // library directory names do for their own .prx/.sprx suffix-stripping. That's wrong for
+        // per-symbol filenames specifically: real SDK metadata has symbol pairs that differ only
+        // by case (e.g. WKBundleNodeHandleGetHTMLInputElementAutoFilled vs. ...Autofilled,
+        // WKURLResponseCopyMIMEType vs. ...MimeType, both genuinely distinct, both need their own
+        // NID) - lowercasing collapsed both onto the same file path, silently overwriting one with
+        // the other. The old static-archive pipeline never errored on this (a duplicate archive
+        // member is harmless), so one of each pair was silently dropped with no diagnostic; linking
+        // per-library into a real .so turned it into a loud "multiple definition" error instead,
+        // which is how this was actually found. Fixed by preserving exact case for per-symbol
+        // paths (the .prx/.sprx stripping GetNormalizedPath does was never relevant to symbol
+        // names in the first place).
         private string GetStubPath(string p_OutputPath, string p_LibraryName, string p_SymbolName)
         {
-            return GetNormalizedPath(p_OutputPath, $"{p_LibraryName}.{p_SymbolName}") + ".S";
+            return Path.Combine(p_OutputPath, $"{p_LibraryName}.{p_SymbolName}.S").Replace("\\", "/");
         }
 
         public string GetStubObjectPath(string p_OutputPath, string p_LibraryName, string p_SymbolName)
         {
-            return GetNormalizedPath(p_OutputPath, $"{p_LibraryName}.{p_SymbolName}") + ".so";
+            return Path.Combine(p_OutputPath, $"{p_LibraryName}.{p_SymbolName}.so").Replace("\\", "/");
         }
 
         private void WriteAutogeneratedHeader(TextWriter p_Writer, SemanticVersion p_Version)
