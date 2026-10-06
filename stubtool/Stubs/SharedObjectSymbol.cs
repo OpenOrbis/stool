@@ -48,6 +48,9 @@ namespace stubtool.Stubs
         /// </summary>
         public SemanticVersion MinVer { get; set; } = c_DefaultVersion;
 
+        /// <summary>
+        /// Maximum version for this symbol
+        /// </summary>
         public SemanticVersion MaxVer { get; set; } = c_DefaultVersion;
 
         // The default comment when one is not provided
