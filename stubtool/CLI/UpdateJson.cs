@@ -22,6 +22,17 @@ namespace stubtool.CLI
         public bool Prompt { get; set; } = true;
 
         /// <summary>
+        /// Disables conflict prompting so conflicts are auto-resolved with the combining file's value.
+        ///
+        /// This exists because CommandLineParser treats boolean options as presence-only switches, so
+        /// "--prompt false"/"--prompt=false" can never actually turn Prompt off - passing any value after
+        /// --prompt (or omitting it) always leaves Prompt at its Default of true. Pass --yes instead to get
+        /// non-interactive/scripted runs to resolve conflicts automatically rather than hang reading stdin.
+        /// </summary>
+        [Option('y', "yes", Default = false, HelpText = "Auto-resolve conflicts with the combining file's value instead of prompting (for non-interactive/scripted runs).")]
+        public bool Yes { get; set; }
+
+        /// <summary>
         /// The original input file to merge with
         /// </summary>
         [Option('i', "input", HelpText = "The original input file", Required = true)]
@@ -52,6 +63,9 @@ namespace stubtool.CLI
         /// <returns>0 on success, negative number otherwise</returns>
         public static int Run(UpdateJsonOptions p_Options)
         {
+            if (p_Options.Yes)
+                p_Options.Prompt = false;
+
             // Validate that the input file exists
             if (!File.Exists(p_Options.OriginalFile))
             {
@@ -96,7 +110,25 @@ namespace stubtool.CLI
                 return -2;
             }
 
-            CombineModuleArrays(s_OriginalModule, s_IncomingModule, out var s_MergedModules, p_Options);
+            // Reject duplicate module filenames within a single input up front, rather than letting
+            // CombineModuleArrays hit an ambiguous match and crash with an unhandled exception.
+            if (ReportDuplicateFileNames(s_OriginalModule, p_Options.OriginalFile))
+                return -3;
+
+            if (ReportDuplicateFileNames(s_IncomingModule, p_Options.CombiningFile))
+                return -4;
+
+            List<SharedObjectModule> s_MergedModules;
+
+            try
+            {
+                CombineModuleArrays(s_OriginalModule, s_IncomingModule, out s_MergedModules, p_Options);
+            }
+            catch (MergeAbortedException p_Exception)
+            {
+                Console.WriteLine($"Merge aborted: {p_Exception.Message}");
+                return -5;
+            }
 
             // Write the merged result to output file
             var s_SerializedModule = JsonSerializer.Serialize(s_MergedModules, Utils.SerializerOptions);
@@ -114,6 +146,34 @@ namespace stubtool.CLI
             }
 
             return 0;
+        }
+
+        /// <summary>
+        /// Thrown to unwind out of a merge in progress when source data fails a validation check
+        /// (eg. a symbol missing its EncodedId) and the user chose not to proceed past it. Caught in
+        /// <see cref="Run"/> and reported as a clean message rather than an unhandled stack trace.
+        /// </summary>
+        private sealed class MergeAbortedException(string p_Message) : Exception(p_Message);
+
+        /// <summary>
+        /// Checks for module entries sharing a filename within a single input array. Duplicate filenames make
+        /// matching a module between the two inputs ambiguous, so they're rejected up front with a clear
+        /// message naming the file and the repeated filename(s), instead of crashing later in CombineModuleArrays.
+        /// </summary>
+        /// <returns>true (and prints an error) if any duplicates were found</returns>
+        private static bool ReportDuplicateFileNames(SharedObjectModule[] p_Modules, string p_SourceFile)
+        {
+            var s_Duplicates = p_Modules
+                .GroupBy(p_Module => p_Module.FileName, StringComparer.OrdinalIgnoreCase)
+                .Where(p_Group => p_Group.Count() > 1)
+                .Select(p_Group => p_Group.Key)
+                .ToArray();
+
+            if (s_Duplicates.Length == 0)
+                return false;
+
+            Console.WriteLine($"{p_SourceFile} has duplicate module filename(s): {string.Join(", ", s_Duplicates)}. Remove or rename the duplicates before merging.");
+            return true;
         }
 
         private static void CombineModuleArrays(SharedObjectModule[] p_OriginalModules,
@@ -180,16 +240,16 @@ namespace stubtool.CLI
             p_MergedModule = null;
 
             // Compare the module names to ensure that this was the same module
-            if (p_OriginalModule.Name != p_IncomingModule.Name)
+            if (string.Compare(p_OriginalModule.Name, p_IncomingModule.Name, StringComparison.OrdinalIgnoreCase) != 0)
             {
-                Console.WriteLine($"Source Module ({p_OriginalModule.Name}) != Incoming Module ({p_IncomingModule}).");
+                Console.WriteLine($"Source Module ({p_OriginalModule.Name}) != Incoming Module ({p_IncomingModule.Name})");
                 return false;
             }
 
             // Validate the file name
-            if (p_OriginalModule.FileName != p_IncomingModule.FileName)
+            if (string.Compare(p_OriginalModule.FileName, p_IncomingModule.FileName, StringComparison.OrdinalIgnoreCase) != 0)
             {
-                Console.WriteLine($"Source FileName ({p_OriginalModule.FileName}) != Incoming Module ({p_IncomingModule.FileName})");
+                Console.WriteLine($"Source FileName ({p_OriginalModule.FileName}) != Incoming FileName ({p_IncomingModule.FileName})");
                 return false;
             }
 
@@ -369,6 +429,40 @@ namespace stubtool.CLI
             return ResolveField(p_Name, nameof(SharedObjectSymbol.SymbolType), p_Original, p_Incoming, p_Options);
         }
 
+        /// <summary>
+        /// Flags symbols with no EncodedId set - almost certainly a mistake in the source data, since it's
+        /// what every merge key (and most downstream tooling) relies on. With prompting enabled, the user is
+        /// asked per symbol whether to abort or skip (exclude it from matching, keep it in the output,
+        /// and log a warning); without prompting (eg. --yes, or non-interactive), it's always a hard error,
+        /// since silently guessing on missing data isn't acceptable.
+        /// </summary>
+        /// <returns>The subset of <paramref name="p_Symbols"/> the user chose to skip</returns>
+        private static HashSet<SharedObjectSymbol> HandleMissingEncodedIds(string p_LibraryName, List<SharedObjectSymbol> p_Symbols, UpdateJsonOptions p_Options)
+        {
+            var s_Skipped = new HashSet<SharedObjectSymbol>();
+
+            foreach (var s_Symbol in p_Symbols)
+            {
+                if (!string.IsNullOrEmpty(s_Symbol.EncodedId))
+                    continue;
+
+                if (!p_Options.Prompt)
+                    throw new MergeAbortedException($"{p_LibraryName}: symbol \"{s_Symbol.Name}\" is missing its EncodedId. Fix the source data, or re-run with prompting enabled to choose how to handle it.");
+
+                Console.WriteLine($"[CONFLICT] {p_LibraryName}: symbol \"{s_Symbol.Name}\" is missing its EncodedId.");
+                Console.WriteLine("1.) Abort merge (default), 2.) Skip this entry (exclude it from matching and warn)");
+                var s_Choice = Console.ReadLine();
+
+                if (s_Choice != "2")
+                    throw new MergeAbortedException($"{p_LibraryName}: symbol \"{s_Symbol.Name}\" is missing its EncodedId.");
+
+                Console.WriteLine($"[WARN] {p_LibraryName}: skipping symbol \"{s_Symbol.Name}\" - missing EncodedId, excluded from matching.");
+                s_Skipped.Add(s_Symbol);
+            }
+
+            return s_Skipped;
+        }
+
         private static SharedObjectLibrary MergeLibraries(SharedObjectLibrary p_OriginalLibrary, SharedObjectLibrary p_IncomingLibrary, UpdateJsonOptions p_Options)
         {
             // The library name should be identical between the two
@@ -392,6 +486,13 @@ namespace stubtool.CLI
                 Description = s_Description
             };
 
+            // A symbol missing its EncodedId can't be safely matched: an empty key would collide with
+            // every other symbol missing one in the other library, pairing up unrelated symbols (the
+            // same corruption the original Id-based matching had). Route those symbols away from
+            // matching entirely instead of letting them collide.
+            var s_OriginalSkipped = HandleMissingEncodedIds(s_LibraryName, p_OriginalLibrary.Symbols, p_Options);
+            var s_IncomingSkipped = HandleMissingEncodedIds(s_LibraryName, p_IncomingLibrary.Symbols, p_Options);
+
             // Track symbols: matched, new from incoming, only in original
             var s_MatchedSymbols = new List<(SharedObjectSymbol Original, SharedObjectSymbol Incoming)>();
             var s_NewSymbols = new List<SharedObjectSymbol>();
@@ -400,7 +501,15 @@ namespace stubtool.CLI
             // Find matched and original-only symbols
             foreach (var s_OriginalSymbol in p_OriginalLibrary.Symbols)
             {
-                var s_IncomingSymbol = p_IncomingLibrary.Symbols.FirstOrDefault(s => s.Id == s_OriginalSymbol.Id);
+                if (s_OriginalSkipped.Contains(s_OriginalSymbol))
+                {
+                    s_OriginalOnlySymbols.Add(s_OriginalSymbol);
+                    continue;
+                }
+
+                var s_IncomingSymbol = p_IncomingLibrary.Symbols.FirstOrDefault(s =>
+                    !s_IncomingSkipped.Contains(s) && s.EncodedId == s_OriginalSymbol.EncodedId);
+
                 if (s_IncomingSymbol != null)
                 {
                     s_MatchedSymbols.Add((s_OriginalSymbol, s_IncomingSymbol));
@@ -414,7 +523,15 @@ namespace stubtool.CLI
             // Find new symbols (only in incoming)
             foreach (var s_IncomingSymbol in p_IncomingLibrary.Symbols)
             {
-                var s_OriginalSymbol = p_OriginalLibrary.Symbols.FirstOrDefault(s => s.Id == s_IncomingSymbol.Id);
+                if (s_IncomingSkipped.Contains(s_IncomingSymbol))
+                {
+                    s_NewSymbols.Add(s_IncomingSymbol);
+                    continue;
+                }
+
+                var s_OriginalSymbol = p_OriginalLibrary.Symbols.FirstOrDefault(s =>
+                    !s_OriginalSkipped.Contains(s) && s.EncodedId == s_IncomingSymbol.EncodedId);
+
                 if (s_OriginalSymbol == null)
                 {
                     s_NewSymbols.Add(s_IncomingSymbol);

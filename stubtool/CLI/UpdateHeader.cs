@@ -33,8 +33,8 @@ namespace stubtool.CLI
         /// <summary>
         /// The id of the symbol
         /// </summary>
-        [Option("id", HelpText = "Symbol id to search for (if symbol is not specified).")]
-        public ulong Id { get; set; } = 0;
+        [Option("nid", HelpText = "Symbol id to search for (if symbol is not specified).")]
+        public string EncodedId { get; set; } = string.Empty;
 
         /// <summary>
         /// Set if we will be parsing a function
@@ -127,7 +127,7 @@ namespace stubtool.CLI
                     if (s_HasSymbol)
                         l_Symbol = l_Library.Symbols.FirstOrDefault(p_Symbol => p_Symbol.Name.Equals(p_Options.Symbol, StringComparison.CurrentCulture));
                     else
-                        l_Symbol = l_Library.Symbols.FirstOrDefault(p_Symbol => p_Symbol.Id == p_Options.Id);
+                        l_Symbol = l_Library.Symbols.FirstOrDefault(p_Symbol => p_Symbol.EncodedId.Equals(p_Options.EncodedId, StringComparison.CurrentCulture));
 
                     if (l_Symbol is null)
                         continue;
@@ -188,7 +188,7 @@ namespace stubtool.CLI
             
             if (!s_HasUpdated)
             {
-                Console.WriteLine($"could not find or update symbol ({p_Options.Id}) ({p_Options.Symbol}).");
+                Console.WriteLine($"could not find or update symbol ({p_Options.EncodedId}) ({p_Options.Symbol}).");
                 return -5;
             }
 
@@ -211,16 +211,16 @@ namespace stubtool.CLI
             }
 
             // Check to make sure we have either symbol or id
-            if (string.IsNullOrWhiteSpace(p_Options.Symbol) && p_Options.Id == 0)
+            if (string.IsNullOrWhiteSpace(p_Options.Symbol) && string.IsNullOrWhiteSpace(p_Options.EncodedId))
             {
-                Console.WriteLine("Symbol OR Id have to be specified.");
+                Console.WriteLine("Symbol OR EncodedId have to be specified.");
                 return false;
             }
 
             // Check to make sure that don't have both
-            if (!string.IsNullOrWhiteSpace(p_Options.Symbol) && p_Options.Id != 0)
+            if (!string.IsNullOrWhiteSpace(p_Options.Symbol) && !string.IsNullOrWhiteSpace(p_Options.EncodedId))
             {
-                Console.WriteLine("Symbol OR id have to specified, not both.");
+                Console.WriteLine("Symbol OR EncodedId have to be specified, not both.");
                 return false;
             }
 

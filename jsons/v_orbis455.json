@@ -3075,11 +3075,11 @@
     ]
   },
   {
-    "Name": "libSceScreenshot",
-    "FileName": "libSceScreenshot",
+    "Name": "libSceScreenShot",
+    "FileName": "libSceScreenShot",
     "Libraries": [
       {
-        "Name": "libSceScreenshot",
+        "Name": "libSceScreenShot",
         "Symbols": [
           {
             "$type": "symbol_function",
@@ -3146,12 +3146,14 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "int32_t",
+            "ReturnValueType": "int",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Name": "sceScreenShotGetDrcParam",
-            "Description": "",
-            "SymbolType": 1
+            "EncodedId": "VlAQIgXa2R0",
+            "SymbolType": 1,
+            "MinVer": "4.55.0",
+            "MaxVer": "4.55.0"
           },
           {
             "$type": "symbol_function",
@@ -3207,16 +3209,18 @@
             "Description": "",
             "SymbolType": 1
           }
-        ]
+        ],
+        "SemVer": "4.55.0",
+        "Exported": true
       }
     ]
   },
   {
-    "Name": "libSceGnmdriver",
-    "FileName": "libSceGnmdriver",
+    "Name": "libSceGnmDriver",
+    "FileName": "libSceGnmDriver",
     "Libraries": [
       {
-        "Name": "libSceGnmdriver",
+        "Name": "libSceGnmDriver",
         "Symbols": [
           {
             "$type": "symbol_function",
@@ -3361,12 +3365,14 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "int32_t",
+            "ReturnValueType": "int",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Name": "sceGnmDebuggerReadGds",
-            "Description": "",
-            "SymbolType": 1
+            "EncodedId": "nO-tMnaxJiE",
+            "SymbolType": 1,
+            "MinVer": "4.55.0",
+            "MaxVer": "4.55.0"
           },
           {
             "$type": "symbol_function",
@@ -3406,21 +3412,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "int32_t",
+            "ReturnValueType": "int",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Name": "sceGnmDebuggerWriteGds",
-            "Description": "",
-            "SymbolType": 1
+            "EncodedId": "MJG69Q7ti+s",
+            "SymbolType": 1,
+            "MinVer": "4.55.0",
+            "MaxVer": "4.55.0"
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "int32_t",
+            "ReturnValueType": "int",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Name": "sceGnmDebuggerWriteSqIndirectRegister",
-            "Description": "",
-            "SymbolType": 1
+            "EncodedId": "PaFw9w6f808",
+            "SymbolType": 1,
+            "MinVer": "4.55.0",
+            "MaxVer": "4.55.0"
           },
           {
             "$type": "symbol_function",
@@ -4132,8 +4142,10 @@
             "ReturnValueDescription": "",
             "Arguments": [],
             "Name": "sceGnmDriverInternalRetrieveGnmInterfaceForHDRScopes",
-            "Description": "",
-            "SymbolType": 1
+            "EncodedId": "EwjWGcIOgeM",
+            "SymbolType": 1,
+            "MinVer": "4.55.0",
+            "MaxVer": "4.55.0"
           },
           {
             "$type": "symbol_function",
@@ -5585,12 +5597,14 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "int32_t",
+            "ReturnValueType": "int",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Name": "sceGnmSqttGetWritebackLabels",
-            "Description": "",
-            "SymbolType": 1
+            "EncodedId": "ARS+TNLopyk",
+            "SymbolType": 1,
+            "MinVer": "4.55.0",
+            "MaxVer": "4.55.0"
           },
           {
             "$type": "symbol_function",
@@ -6330,7 +6344,9 @@
             "Description": "",
             "SymbolType": 1
           }
-        ]
+        ],
+        "SemVer": "4.55.0",
+        "Exported": true
       }
     ]
   },
@@ -6895,32 +6911,6 @@
             "Arguments": [],
             "Name": "sceAudio3dGetSpeakerArrayMixCoefficients2",
             "EncodedId": "-Re+pCWvwjQ",
-            "SymbolType": 1,
-            "MinVer": "4.55.0",
-            "MaxVer": "4.55.0"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "Name": "libSceAvPlayer",
-    "FileName": "libSceAvPlayer",
-    "MinVersion": "4.55.0",
-    "MaxVersion": "4.55.0",
-    "Libraries": [
-      {
-        "Name": "libSceAvPlayer",
-        "SemVer": "4.55.0",
-        "Exported": true,
-        "Symbols": [
-          {
-            "$type": "symbol_function",
-            "ReturnValueType": "int",
-            "ReturnValueDescription": "",
-            "Arguments": [],
-            "Name": "sceAvPlayerChangeStream",
-            "EncodedId": "buMCiJftcfw",
             "SymbolType": 1,
             "MinVer": "4.55.0",
             "MaxVer": "4.55.0"
@@ -7930,76 +7920,6 @@
             "Arguments": [],
             "Name": "sceFontSelectGlyphsFt",
             "EncodedId": "ojW+VKl4Ehs",
-            "SymbolType": 1,
-            "MinVer": "4.55.0",
-            "MaxVer": "4.55.0"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "Name": "libSceGnmDriver",
-    "FileName": "libSceGnmDriver",
-    "MinVersion": "4.55.0",
-    "MaxVersion": "4.55.0",
-    "Libraries": [
-      {
-        "Name": "libSceGnmDriver",
-        "SemVer": "4.55.0",
-        "Exported": true,
-        "Symbols": [
-          {
-            "$type": "symbol_function",
-            "ReturnValueType": "int",
-            "ReturnValueDescription": "",
-            "Arguments": [],
-            "Name": "sceGnmDebuggerReadGds",
-            "EncodedId": "nO-tMnaxJiE",
-            "SymbolType": 1,
-            "MinVer": "4.55.0",
-            "MaxVer": "4.55.0"
-          },
-          {
-            "$type": "symbol_function",
-            "ReturnValueType": "int",
-            "ReturnValueDescription": "",
-            "Arguments": [],
-            "Name": "sceGnmDebuggerWriteGds",
-            "EncodedId": "MJG69Q7ti+s",
-            "SymbolType": 1,
-            "MinVer": "4.55.0",
-            "MaxVer": "4.55.0"
-          },
-          {
-            "$type": "symbol_function",
-            "ReturnValueType": "int",
-            "ReturnValueDescription": "",
-            "Arguments": [],
-            "Name": "sceGnmDebuggerWriteSqIndirectRegister",
-            "EncodedId": "PaFw9w6f808",
-            "SymbolType": 1,
-            "MinVer": "4.55.0",
-            "MaxVer": "4.55.0"
-          },
-          {
-            "$type": "symbol_function",
-            "ReturnValueType": "uint32_t",
-            "ReturnValueDescription": "",
-            "Arguments": [],
-            "Name": "sceGnmDriverInternalRetrieveGnmInterfaceForHDRScopes",
-            "EncodedId": "EwjWGcIOgeM",
-            "SymbolType": 1,
-            "MinVer": "4.55.0",
-            "MaxVer": "4.55.0"
-          },
-          {
-            "$type": "symbol_function",
-            "ReturnValueType": "int",
-            "ReturnValueDescription": "",
-            "Arguments": [],
-            "Name": "sceGnmSqttGetWritebackLabels",
-            "EncodedId": "ARS+TNLopyk",
             "SymbolType": 1,
             "MinVer": "4.55.0",
             "MaxVer": "4.55.0"
@@ -13341,32 +13261,6 @@
             "Arguments": [],
             "Name": "sceSaveDataRestoreBackupDataForCdlg",
             "EncodedId": "HuToUt1GQ8w",
-            "SymbolType": 1,
-            "MinVer": "4.55.0",
-            "MaxVer": "4.55.0"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "Name": "libSceScreenShot",
-    "FileName": "libSceScreenShot",
-    "MinVersion": "4.55.0",
-    "MaxVersion": "4.55.0",
-    "Libraries": [
-      {
-        "Name": "libSceScreenShot",
-        "SemVer": "4.55.0",
-        "Exported": true,
-        "Symbols": [
-          {
-            "$type": "symbol_function",
-            "ReturnValueType": "int",
-            "ReturnValueDescription": "",
-            "Arguments": [],
-            "Name": "sceScreenShotGetDrcParam",
-            "EncodedId": "VlAQIgXa2R0",
             "SymbolType": 1,
             "MinVer": "4.55.0",
             "MaxVer": "4.55.0"
