@@ -110,6 +110,7 @@ underscores) for nesting, e.g. `Repository:Owner` → `Repository__Owner`.
 | `Repository__Path` | `jsons/orbis455.json` | Path of the json file in the repository |
 | `Repository__Firmware` | `4.55` | Firmware pre-filled in the pull request form |
 | `ReverseProxy__Enabled` | `false` | Set to `true` behind a reverse proxy that terminates TLS (nginx), so the app uses the `X-Forwarded-Proto`/`X-Forwarded-Host` headers for the GitHub callback URL |
+| `PathBase` | `/` | Sub-path the site is served under, e.g. `/stubtool` for `https://host/stubtool/`. The reverse proxy must forward the prefix unchanged ([nginx example](#serving-under-a-sub-path)). The GitHub callback URL becomes `https://host<PathBase>/signin-github`. |
 | `DataProtection__KeysPath` | `/data/keys` in Docker | Directory for the cookie encryption keys. Put it on a volume. If unset (outside Docker), ASP.NET Core's default location is used. |
 | `ASPNETCORE_HTTP_PORTS` | `8080` in Docker | Port the app listens on |
 | `Logging__LogLevel__Default` | `Information` | `Trace`, `Debug`, `Information`, `Warning` or `Error` |
@@ -119,7 +120,8 @@ underscores) for nesting, e.g. `Repository:Owner` → `Repository__Owner`.
 1. On GitHub, go to **Settings → Developer settings → OAuth Apps → New OAuth App**. For an app owned by the
    organisation, use the organisation's settings instead.
 2. **Homepage URL:** `https://stubtool.example.com` (your public address)
-3. **Authorization callback URL:** `https://stubtool.example.com/signin-github`
+3. **Authorization callback URL:** `https://stubtool.example.com/signin-github`. With a `PathBase`, the path base
+   goes before `/signin-github`, e.g. `https://example.com/stubtool/signin-github` for `PathBase=/stubtool`.
 4. Create it, then copy the **Client ID** and generate a **Client secret**.
 
 If the organisation restricts third-party OAuth apps, an organisation owner has to approve the app before members
@@ -146,6 +148,7 @@ docker run -d --name stubtool-web --restart unless-stopped \
   -e ReverseProxy__Enabled=true \
   -v stubtool-web-keys:/data/keys \
   stubtool-web:latest
+# To serve it under a sub-path such as https://example.com/stubtool/, add:  -e PathBase=/stubtool
 
 # 4. Check it started
 docker logs stubtool-web
@@ -199,6 +202,9 @@ services:
       # true when running behind a reverse proxy that terminates TLS (nginx). The app then trusts the
       # X-Forwarded-Proto/Host headers so the GitHub callback url is the public https address.
       ReverseProxy__Enabled: "true"
+      # Sub-path the site is served under: / for https://host/, /stubtool for https://host/stubtool/.
+      # The proxy must forward the prefix unchanged. Changes the GitHub callback URL to https://host<PathBase>/signin-github
+      PathBase: /
       # Port the app listens on inside the container
       ASPNETCORE_HTTP_PORTS: "8080"
       # Where the keys that encrypt the sign-in cookie are kept, must be on the volume below
@@ -240,6 +246,7 @@ Portainer deploys the stack. The image is built on the Docker host from the comm
 2. In Portainer, open **Stacks → Add stack**, name it `stubtool-web`, and choose **Web editor**.
 3. Paste the contents of `docker-compose.yml`.
 4. Under **Environment variables**, add `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` with your OAuth app's values.
+   To serve the site under a sub-path, change `PathBase: /` in the pasted stack (e.g. `PathBase: /stubtool`).
 5. Click **Deploy the stack**. Check the container's logs in Portainer: it exits right away with
    `GitHub:ClientId is not configured.` if a secret is missing.
 6. Set up [nginx](#nginx-reverse-proxy) to proxy your domain to `127.0.0.1:8080`.
@@ -299,6 +306,39 @@ server {
 ```sh
 sudo nginx -t && sudo systemctl reload nginx
 ```
+
+### Serving under a sub-path
+
+To serve the editor at `https://example.com/stubtool/` alongside other sites, set `PathBase=/stubtool` and
+proxy only that path. The `proxy_pass` URL must have **no path after the port**, so nginx forwards `/stubtool/...`
+unchanged and the app strips the prefix itself. With `proxy_pass http://127.0.0.1:8080/;` (trailing slash) nginx
+would remove the prefix, and links, the editor connection and sign-in would break.
+
+```nginx
+# Inside the existing server { } block for example.com
+location = /stubtool {
+    return 301 /stubtool/;
+}
+
+location /stubtool/ {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_http_version 1.1;
+
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $host;
+
+    proxy_read_timeout 1h;
+    proxy_send_timeout 1h;
+}
+```
+
+The `map $http_upgrade $connection_upgrade` block from above is still needed in the `http` block. The GitHub OAuth
+app's callback URL must then be `https://example.com/stubtool/signin-github`.
 
 If nginx runs in a container rather than on the host, put it on the same Docker network as `stubtool-web`, use
 `proxy_pass http://stubtool-web:8080;`, and drop the `ports:` mapping from the compose file.

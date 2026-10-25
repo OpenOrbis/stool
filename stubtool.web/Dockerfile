@@ -21,6 +21,9 @@
 #   Repository__Firmware                     Firmware pre-filled in the pull request form (default 4.55)
 #   ReverseProxy__Enabled                    Set to true behind a reverse proxy that terminates TLS, so the
 #                                            GitHub callback url uses the X-Forwarded-Proto/Host the proxy sends
+#   PathBase                                 Sub-path the site is served under, ex: /stubtool for
+#                                            https://host/stubtool/ (default /). The proxy must forward the prefix
+#                                            unchanged, and the GitHub callback becomes <public url><PathBase>/signin-github
 #   DataProtection__KeysPath                 Where sign-in cookie keys are kept (default /data/keys, mount a volume)
 #
 # Edits in progress are held in memory: run a single instance, and expect them to be lost on restart.
@@ -39,6 +42,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
 ENV ASPNETCORE_HTTP_PORTS=8080 \
+    PathBase=/ \
     DataProtection__KeysPath=/data/keys
 
 # The keys directory must be writable by the non-root user the image runs as

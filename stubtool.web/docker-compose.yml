@@ -33,6 +33,9 @@ services:
       # true when running behind a reverse proxy that terminates TLS (nginx). The app then trusts the
       # X-Forwarded-Proto/Host headers so the GitHub callback url is the public https address.
       ReverseProxy__Enabled: "true"
+      # Sub-path the site is served under: / for https://host/, /stubtool for https://host/stubtool/.
+      # The proxy must forward the prefix unchanged. Changes the GitHub callback URL to https://host<PathBase>/signin-github
+      PathBase: /
       # Port the app listens on inside the container
       ASPNETCORE_HTTP_PORTS: "8080"
       # Where the keys that encrypt the sign-in cookie are kept, must be on the volume below

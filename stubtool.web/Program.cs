@@ -83,8 +83,18 @@ builder.Services.AddSingleton<EditorSessionStore>();
 
 var app = builder.Build();
 
+var pathBase = app.Configuration["PathBase"];
+if (!string.IsNullOrWhiteSpace(pathBase))
+{
+    pathBase = "/" + pathBase.Trim('/');
+    app.UsePathBase(pathBase);
+}
+
 if (reverseProxyEnabled)
     app.UseForwardedHeaders();
+
+// Route after the PathBase is stripped, otherwise endpoints are matched against the full path (ex: /stubtool/logout)
+app.UseRouting();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -100,17 +110,19 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
 
-app.MapGet("/login", (string? returnUrl) =>
+app.MapGet("/login", (HttpContext context, string? returnUrl) =>
 {
     // Only allow local paths so the login can't be used as an open redirect.
     var isLocal = returnUrl is not null && returnUrl.StartsWith('/') && !returnUrl.StartsWith("//") && !returnUrl.StartsWith("/\\");
-    return Results.Challenge(new AuthenticationProperties { RedirectUri = isLocal ? returnUrl : "/" },
+
+    // The redirect after sign-in is used as-is, so it needs the PathBase when the site is served under a sub-path
+    return Results.Challenge(new AuthenticationProperties { RedirectUri = $"{context.Request.PathBase}{(isLocal ? returnUrl : "/")}" },
         [GitHubAuthenticationDefaults.AuthenticationScheme]);
 });
 app.MapPost("/logout", async (HttpContext context) =>
 {
     await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-    return Results.Redirect("/");
+    return Results.Redirect($"{context.Request.PathBase}/");
 });
 
 app.MapStaticAssets();
