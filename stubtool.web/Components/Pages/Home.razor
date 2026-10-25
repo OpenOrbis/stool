@@ -1,7 +1,24 @@
 ﻿@page "/"
+@using stubtool.web.Components.Editor
+@using stubtool.web.GitHub
+@using Microsoft.Extensions.Options
+@inject IOptions<RepositoryOptions> Repository
 
-<PageTitle>Home</PageTitle>
+<PageTitle>stubtool.web</PageTitle>
 
-<h1>Hello, world!</h1>
-
-Welcome to your new app.
+<AuthorizeView>
+    <Authorized>
+        @* Not prerendered, the json is loaded once the interactive circuit is up *@
+        <JsonEditor @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    </Authorized>
+    <NotAuthorized>
+        <h1>stubtool.web</h1>
+        <p>
+            Edit <code>@Repository.Value.Path</code> from
+            <a href="https://github.com/@Repository.Value.FullName">@Repository.Value.FullName</a>
+            and open a pull request with your changes.
+        </p>
+        <p>Sign in with GitHub to get started. Your account needs access to the repository.</p>
+        <LoginDisplay />
+    </NotAuthorized>
+</AuthorizeView>
