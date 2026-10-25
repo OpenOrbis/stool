@@ -1,0 +1,49 @@
+# Portainer / docker compose stack for stubtool.web. See README.md for the full deployment guide.
+#
+# Build the image on the Docker host first:  docker build -t stubtool-web:latest .
+# Then provide GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET, either as the stack's environment variables in
+# Portainer or in a .env file next to this file when using docker compose directly.
+#
+# The port is only published on 127.0.0.1, nginx on the host proxies the public https site to it.
+
+services:
+  stubtool-web:
+    image: stubtool-web:latest
+    restart: unless-stopped
+    environment:
+      # --- GitHub OAuth app (required) ---
+      # Client ID of the GitHub OAuth app. Its callback URL must be https://<your domain>/signin-github
+      GitHub__ClientId: ${GITHUB_CLIENT_ID:?Set GITHUB_CLIENT_ID}
+      # Client secret of the same OAuth app
+      GitHub__ClientSecret: ${GITHUB_CLIENT_SECRET:?Set GITHUB_CLIENT_SECRET}
+
+      # --- Repository being edited ---
+      # Owner (user or organisation) of the repository
+      Repository__Owner: OpenOrbis
+      # Repository name
+      Repository__Name: stool
+      # Branch the json is read from and pull requests are opened against
+      Repository__Branch: master
+      # Path of the json file inside the repository
+      Repository__Path: jsons/orbis455.json
+      # Firmware pre-filled in the pull request form
+      Repository__Firmware: "4.55"
+
+      # --- Hosting ---
+      # true when running behind a reverse proxy that terminates TLS (nginx). The app then trusts the
+      # X-Forwarded-Proto/Host headers so the GitHub callback url is the public https address.
+      ReverseProxy__Enabled: "true"
+      # Port the app listens on inside the container
+      ASPNETCORE_HTTP_PORTS: "8080"
+      # Where the keys that encrypt the sign-in cookie are kept, must be on the volume below
+      DataProtection__KeysPath: /data/keys
+      # Log level: Trace, Debug, Information, Warning, Error
+      Logging__LogLevel__Default: Information
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      # Cookie encryption keys, keeps users signed in across restarts and updates. No user data is stored here.
+      - stubtool-web-keys:/data/keys
+
+volumes:
+  stubtool-web-keys:

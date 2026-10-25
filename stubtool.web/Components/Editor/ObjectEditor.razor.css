@@ -1,0 +1,62 @@
+.object-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: start;
+    padding: 0.15rem 0.35rem;
+    border-left: 3px solid transparent;
+}
+
+.field-row label {
+    padding-top: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    word-break: break-all;
+}
+
+/* Fields with a pending change */
+.field-row.modified {
+    border-left-color: #fd7e14;
+    background-color: #fff8f0;
+}
+
+.list-field {
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.list-field legend {
+    float: none;
+    width: auto;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0 0.25rem;
+    margin: 0;
+}
+
+.list-item {
+    border-left: 2px solid #ced4da;
+    padding-left: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.list-item-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8125rem;
+    color: #6c757d;
+}
+
+@media (max-width: 575.98px) {
+    .field-row {
+        grid-template-columns: 1fr;
+        gap: 0.15rem;
+    }
+}

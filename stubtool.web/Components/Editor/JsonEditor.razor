@@ -1,0 +1,666 @@
+@using System.Security.Claims
+@using System.Text
+@using System.Text.Json
+@using System.Text.Json.Nodes
+@using stubtool.web.Editing
+@using stubtool.web.GitHub
+@implements IDisposable
+@inject GitHubRepositoryClient GitHub
+@inject EditorSessionStore Sessions
+@inject IJSRuntime JS
+
+@if (m_Error is not null)
+{
+    <div class="alert alert-danger">@m_Error</div>
+}
+
+@if (m_Session is null)
+{
+    @if (m_Loading)
+    {
+        <p class="text-muted">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            Downloading <code>@GitHub.Repository.Path</code> from @GitHub.Repository.FullName…
+        </p>
+    }
+    else if (m_Token is not null)
+    {
+        <button class="btn btn-primary" @onclick="LoadAsync">Try again</button>
+    }
+}
+else
+{
+    <div class="json-editor">
+        <div class="editor-toolbar">
+            <span>
+                <code>@GitHub.Repository.FullName/@GitHub.Repository.Path</code>
+                at <a href="https://github.com/@GitHub.Repository.FullName/commit/@m_Session.BaseCommitSha" target="_blank"><code>@m_Session.BaseCommitSha[..7]</code></a>,
+                loaded @m_Session.LoadedAt.ToLocalTime().ToString("g")
+            </span>
+            <button class="btn btn-sm btn-outline-secondary" @onclick="ReloadAsync" disabled="@m_Submitting">Reload from GitHub</button>
+        </div>
+
+        @if (m_Session.PullRequestUrl is not null)
+        {
+            <div class="alert alert-success py-2">
+                Pull request opened: <a href="@m_Session.PullRequestUrl" target="_blank">@m_Session.PullRequestUrl</a>.
+                Your changes are kept here, reload from GitHub to start over from the latest version.
+            </div>
+        }
+
+        <div class="editor-panes">
+            <nav class="navigator">
+                <div class="form-check form-switch view-toggle">
+                    <input id="tree-view" class="form-check-input" type="checkbox" role="switch" checked="@m_TreeView" @onchange="e => SetTreeView(e.Value is true)" />
+                    <label class="form-check-label" for="tree-view">Tree view</label>
+                </div>
+
+                @if (m_TreeView)
+                {
+                    var s_Rows = TreeRows;
+                    <section class="nav-section grow">
+                        <input class="form-control form-control-sm" placeholder="Filter modules, libraries and symbols" @bind="m_TreeFilter" @bind:event="oninput" />
+                        <div class="nav-list tree">
+                            <Virtualize Items="s_Rows" ItemSize="31" Context="s_Row">
+                                <div class="tree-row" style="padding-left: @(s_Row.Depth * 1.1)rem">
+                                    <button class="tree-toggle" aria-label="@(s_Row.Expanded ? "Collapse" : "Expand")" disabled="@(!s_Row.HasChildren)" @onclick="() => ToggleExpanded(s_Row.Node)">
+                                        @(s_Row.HasChildren ? (s_Row.Expanded ? "▾" : "▸") : "")
+                                    </button>
+                                    <button class="nav-entry @(s_Row.Node == m_Selected ? "active" : "")" @onclick="() => SelectTreeRow(s_Row)">
+                                        @if (s_Row.Kind == TreeKind.Symbol)
+                                        {
+                                            <span class="symbol-kind">@Schemas.ForSymbol(s_Row.Node).Name</span>
+                                        }
+                                        @DisplayName(s_Row.Node)
+                                        @if (s_Row.Kind != TreeKind.Symbol)
+                                        {
+                                            <span class="tree-count">@s_Row.ChildCount</span>
+                                        }
+                                    </button>
+                                </div>
+                            </Virtualize>
+                        </div>
+                    </section>
+
+                    <section class="nav-section">
+                        @AddModuleForm
+                        @if (m_Module is not null)
+                        {
+                            <div class="small text-muted">Add to @DisplayName(m_Module)</div>
+                            @AddLibraryForm
+                        }
+                        @if (m_Library is not null)
+                        {
+                            <div class="small text-muted">Add to @DisplayName(m_Library)</div>
+                            @AddSymbolForm
+                        }
+                    </section>
+                }
+                else
+                {
+                    <section class="nav-section">
+                        <div class="nav-section-header">
+                            <h2>Modules <span class="badge text-bg-secondary">@m_Session.Root.Count</span></h2>
+                        </div>
+                        <input class="form-control form-control-sm" placeholder="Filter modules" @bind="m_ModuleFilter" @bind:event="oninput" />
+                        <div class="nav-list modules">
+                            <Virtualize Items="FilteredModules" ItemSize="31" Context="s_Module">
+                                <button class="nav-entry @(s_Module == m_Module ? "active" : "")" @onclick="() => SelectModule(s_Module)">
+                                    @DisplayName(s_Module)
+                                </button>
+                            </Virtualize>
+                        </div>
+                        @AddModuleForm
+                    </section>
+
+                    @if (m_Module is not null)
+                    {
+                        <section class="nav-section">
+                            <div class="nav-section-header">
+                                <h2>Libraries in @DisplayName(m_Module)</h2>
+                            </div>
+                            <div class="nav-list libraries">
+                                @foreach (var s_Library in Children(m_Module, "Libraries"))
+                                {
+                                    <button class="nav-entry @(s_Library == m_Library ? "active" : "")" @key="s_Library" @onclick="() => SelectLibrary(s_Library)">
+                                        @DisplayName(s_Library)
+                                    </button>
+                                }
+                            </div>
+                            @AddLibraryForm
+                        </section>
+                    }
+
+                    @if (m_Library is not null)
+                    {
+                        var s_Symbols = FilteredSymbols;
+                        <section class="nav-section grow">
+                            <div class="nav-section-header">
+                                <h2>Symbols in @DisplayName(m_Library) <span class="badge text-bg-secondary">@s_Symbols.Count</span></h2>
+                            </div>
+                            <input class="form-control form-control-sm" placeholder="Filter by name or NID" @bind="m_SymbolFilter" @bind:event="oninput" />
+                            <div class="nav-list symbols">
+                                <Virtualize Items="s_Symbols" ItemSize="31" Context="s_Symbol">
+                                    <button class="nav-entry @(s_Symbol == m_Selected ? "active" : "")" @onclick="() => m_Selected = s_Symbol">
+                                        <span class="symbol-kind">@Schemas.ForSymbol(s_Symbol).Name</span>
+                                        @DisplayName(s_Symbol)
+                                    </button>
+                                </Virtualize>
+                            </div>
+                            @AddSymbolForm
+                        </section>
+                    }
+                }
+            </nav>
+
+            <section class="editor-pane">
+                @if (m_Selected is null)
+                {
+                    <p class="text-muted">Select a module, library or symbol to edit it.</p>
+                }
+                else
+                {
+                    var s_Schema = SchemaFor(m_Selected);
+                    <div class="editor-header">
+                        <div>
+                            <div class="text-muted small">@ChangeTracker.Describe(m_Selected)</div>
+                            <h2>@s_Schema.Name: @DisplayName(m_Selected)</h2>
+                        </div>
+                        <button class="btn btn-sm btn-outline-danger" @onclick="DeleteSelected">Delete @s_Schema.Name.ToLowerInvariant()</button>
+                    </div>
+                    <ObjectEditor @key="m_Selected" Target="m_Selected" Schema="s_Schema" Tracker="m_Session.Changes" />
+                }
+            </section>
+
+            <aside class="changes-pane">
+                <div class="changes-header">
+                    <h2>Changes <span class="badge text-bg-secondary">@m_Session.Changes.Changes.Count</span></h2>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="RevertAllAsync" disabled="@(m_Session.Changes.Changes.Count == 0 || m_Submitting)">Revert all</button>
+                </div>
+
+                <ol class="change-list">
+                    @foreach (var s_Change in m_Session.Changes.Changes.Reverse())
+                    {
+                        <li @key="s_Change">
+                            <button class="change-location" title="Show" @onclick="() => Reveal(s_Change)">@s_Change.Location</button>
+                            <div class="change-summary">@s_Change.Summary</div>
+                            <button class="btn btn-sm btn-link p-0" @onclick="() => m_Session.Changes.Revert(s_Change)" disabled="@m_Submitting">Revert</button>
+                        </li>
+                    }
+                </ol>
+
+                @if (m_ShowPullRequest)
+                {
+                    <form class="pull-request-form" @onsubmit="SubmitPullRequestAsync">
+                        <h2>Open a pull request</h2>
+                        <label class="form-label" for="pr-title">Title</label>
+                        <input id="pr-title" class="form-control form-control-sm" @bind="m_PullRequestTitle" disabled="@m_Submitting" />
+                        <label class="form-label" for="pr-firmware">Firmware</label>
+                        <input id="pr-firmware" class="form-control form-control-sm" @bind="m_PullRequestFirmware" disabled="@m_Submitting" />
+                        <label class="form-label" for="pr-description">Description of changes</label>
+                        <textarea id="pr-description" class="form-control form-control-sm" rows="5" @bind="m_PullRequestDescription" disabled="@m_Submitting"></textarea>
+
+                        @if (m_PullRequestError is not null)
+                        {
+                            <div class="alert alert-danger py-2 mt-2">@m_PullRequestError</div>
+                        }
+
+                        <div class="d-flex gap-2 mt-2 align-items-center">
+                            <button class="btn btn-sm btn-success" type="submit" disabled="@m_Submitting">Open pull request</button>
+                            <button class="btn btn-sm btn-outline-secondary" type="button" @onclick="() => m_ShowPullRequest = false" disabled="@m_Submitting">Cancel</button>
+                            @if (m_Progress is not null)
+                            {
+                                <span class="small text-muted"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> @m_Progress…</span>
+                            }
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <button class="btn btn-success w-100" @onclick="() => m_ShowPullRequest = true" disabled="@(m_Session.Changes.Changes.Count == 0)">Create pull request…</button>
+                }
+            </aside>
+        </div>
+    </div>
+}
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
+
+    private string? m_Token;
+    private string? m_UserId;
+    private EditorSession? m_Session;
+    private bool m_Loading;
+    private string? m_Error;
+
+    private JsonObject? m_Module;
+    private JsonObject? m_Library;
+    private JsonObject? m_Selected;
+
+    private string m_ModuleFilter = "";
+    private string m_SymbolFilter = "";
+    private string m_NewModuleName = "";
+    private string m_NewLibraryName = "";
+    private string m_NewSymbolName = "";
+    private string m_NewSymbolType = "symbol_function";
+
+    private bool m_TreeView;
+    private string m_TreeFilter = "";
+    private readonly HashSet<JsonObject> m_Expanded = new(ReferenceEqualityComparer.Instance);
+
+    private bool m_ShowPullRequest;
+    private string m_PullRequestTitle = "";
+    private string m_PullRequestFirmware = "";
+    private string m_PullRequestDescription = "";
+    private string? m_PullRequestError;
+    private string? m_Progress;
+    private bool m_Submitting;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var s_User = (await AuthenticationState).User;
+        m_Token = s_User.FindFirstValue(GitHubClaims.AccessToken);
+        m_UserId = s_User.FindFirstValue(ClaimTypes.NameIdentifier);
+        m_PullRequestFirmware = GitHub.Repository.Firmware;
+
+        if (m_Token is null || m_UserId is null)
+        {
+            m_Error = "Your sign-in doesn't include GitHub access yet. Sign out and sign in again.";
+            return;
+        }
+
+        if (Sessions.Get(m_UserId) is { } s_Session)
+            Attach(s_Session);
+        else
+            await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        m_Loading = true;
+        m_Error = null;
+        StateHasChanged();
+
+        try
+        {
+            var (s_CommitSha, s_Content) = await GitHub.DownloadFileAsync(m_Token!);
+            var s_Session = EditorSession.Load(s_Content, s_CommitSha);
+            Sessions.Set(m_UserId!, s_Session);
+            Attach(s_Session);
+        }
+        catch (Exception s_Exception) when (s_Exception is GitHubException or HttpRequestException or TaskCanceledException or JsonException or InvalidDataException)
+        {
+            m_Error = $"Couldn't load the json file: {s_Exception.Message}";
+        }
+        finally
+        {
+            m_Loading = false;
+        }
+    }
+
+    private async Task ReloadAsync()
+    {
+        if (m_Session!.Changes.Changes.Count > 0 &&
+            !await JS.InvokeAsync<bool>("confirm", $"Discard your {m_Session.Changes.Changes.Count} change(s) and reload the latest file from GitHub?"))
+            return;
+
+        Detach();
+        Sessions.Remove(m_UserId!);
+        await LoadAsync();
+    }
+
+    private void Attach(EditorSession p_Session)
+    {
+        Detach();
+        m_Session = p_Session;
+        m_Session.Changes.Changed += OnChanged;
+    }
+
+    private void Detach()
+    {
+        if (m_Session is not null)
+            m_Session.Changes.Changed -= OnChanged;
+
+        m_Session = null;
+        m_Module = m_Library = m_Selected = null;
+        m_ShowPullRequest = false;
+    }
+
+    public void Dispose() => Detach();
+
+    private void OnChanged()
+    {
+        // Reverting or deleting can detach whatever is selected
+        if (m_Selected is not null && !ChangeTracker.IsAttached(m_Selected, m_Session!.Root))
+            m_Selected = null;
+        if (m_Library is not null && !ChangeTracker.IsAttached(m_Library, m_Session!.Root))
+            m_Library = null;
+        if (m_Module is not null && !ChangeTracker.IsAttached(m_Module, m_Session!.Root))
+            m_Module = null;
+
+        if (m_Session!.Changes.Changes.Count == 0)
+            m_ShowPullRequest = false;
+
+        InvokeAsync(StateHasChanged);
+    }
+
+    private List<JsonObject> FilteredModules => Filter(m_Session!.Root, m_ModuleFilter);
+
+    private List<JsonObject> FilteredSymbols => m_Library?["Symbols"] is JsonArray s_Symbols ? Filter(s_Symbols, m_SymbolFilter) : [];
+
+    private static List<JsonObject> Filter(JsonArray p_Items, string p_Filter)
+    {
+        var s_Items = p_Items.OfType<JsonObject>();
+        if (!string.IsNullOrWhiteSpace(p_Filter))
+            s_Items = s_Items.Where(o => Matches(o, p_Filter));
+        return s_Items.ToList();
+    }
+
+    private static IEnumerable<JsonObject> Children(JsonObject p_Object, string p_Property) =>
+        p_Object[p_Property] is JsonArray s_Array ? s_Array.OfType<JsonObject>() : [];
+
+    private static string GetText(JsonObject p_Object, string p_Property) =>
+        p_Object[p_Property] is JsonValue s_Value && s_Value.TryGetValue<string>(out var s_Text) ? s_Text : "";
+
+    private static string DisplayName(JsonObject p_Object) =>
+        GetText(p_Object, "Name") is { Length: > 0 } s_Name ? s_Name : "(unnamed)";
+
+    private ObjectSchema SchemaFor(JsonObject p_Object) =>
+        p_Object == m_Module ? Schemas.Module : p_Object == m_Library ? Schemas.Library : Schemas.ForSymbol(p_Object);
+
+    private RenderFragment AddModuleForm => @<form class="add-row" @onsubmit="AddModule">
+        <input class="form-control form-control-sm" placeholder="New module name" @bind="m_NewModuleName" />
+        <button class="btn btn-sm btn-outline-primary" type="submit" disabled="@string.IsNullOrWhiteSpace(m_NewModuleName)">Add</button>
+    </form>;
+
+    private RenderFragment AddLibraryForm => @<form class="add-row" @onsubmit="AddLibrary">
+        <input class="form-control form-control-sm" placeholder="New library name" @bind="m_NewLibraryName" />
+        <button class="btn btn-sm btn-outline-primary" type="submit" disabled="@string.IsNullOrWhiteSpace(m_NewLibraryName)">Add</button>
+    </form>;
+
+    private RenderFragment AddSymbolForm => @<form class="add-row" @onsubmit="AddSymbol">
+        <select class="form-select form-select-sm symbol-type" @bind="m_NewSymbolType">
+            @foreach (var (s_Type, s_Schema) in Schemas.Symbols)
+            {
+                <option value="@s_Type">@s_Schema.Name</option>
+            }
+        </select>
+        <input class="form-control form-control-sm" placeholder="New symbol name" @bind="m_NewSymbolName" />
+        <button class="btn btn-sm btn-outline-primary" type="submit" disabled="@string.IsNullOrWhiteSpace(m_NewSymbolName)">Add</button>
+    </form>;
+
+    private enum TreeKind { Module, Library, Symbol }
+
+    /// <summary>
+    /// One visible line of the tree. The tree is flattened to its visible rows so it can be virtualized.
+    /// </summary>
+    private sealed record TreeRow(JsonObject Node, TreeKind Kind, int Depth, int ChildCount, bool Expanded, JsonObject? Module, JsonObject? Library)
+    {
+        public bool HasChildren => ChildCount > 0;
+    }
+
+    private void SetTreeView(bool p_TreeView)
+    {
+        m_TreeView = p_TreeView;
+        ExpandToSelection();
+    }
+
+    /// <summary>
+    /// Makes the selected module, library and symbol visible in the tree
+    /// </summary>
+    private void ExpandToSelection()
+    {
+        if (m_Module is not null)
+            m_Expanded.Add(m_Module);
+        if (m_Library is not null)
+            m_Expanded.Add(m_Library);
+    }
+
+    private void ToggleExpanded(JsonObject p_Node)
+    {
+        if (!m_Expanded.Remove(p_Node))
+            m_Expanded.Add(p_Node);
+    }
+
+    private void SelectTreeRow(TreeRow p_Row)
+    {
+        switch (p_Row.Kind)
+        {
+            case TreeKind.Module:
+                SelectModule(p_Row.Node);
+                break;
+            case TreeKind.Library:
+                m_Module = p_Row.Module;
+                SelectLibrary(p_Row.Node);
+                break;
+            case TreeKind.Symbol:
+                m_Module = p_Row.Module;
+                m_Library = p_Row.Library;
+                m_Selected = p_Row.Node;
+                break;
+        }
+
+        if (p_Row.Kind != TreeKind.Symbol)
+            m_Expanded.Add(p_Row.Node);
+    }
+
+    private List<TreeRow> TreeRows
+    {
+        get
+        {
+            var s_Rows = new List<TreeRow>();
+            var s_Filter = m_TreeFilter.Trim();
+            AddTreeRows(s_Rows, m_Session!.Root.OfType<JsonObject>(), TreeKind.Module, 0, null, null, s_Filter.Length == 0 ? null : s_Filter);
+            return s_Rows;
+        }
+    }
+
+    /// <summary>
+    /// Adds the rows for a list of nodes and their expanded children. With a filter, only matches and the path to
+    /// them are shown (expanded automatically); the children of a match are shown in full when it is expanded.
+    /// </summary>
+    private void AddTreeRows(List<TreeRow> p_Rows, IEnumerable<JsonObject> p_Nodes, TreeKind p_Kind, int p_Depth, JsonObject? p_Module, JsonObject? p_Library, string? p_Filter)
+    {
+        foreach (var s_Node in p_Nodes)
+        {
+            var s_Children = p_Kind switch
+            {
+                TreeKind.Module => Children(s_Node, "Libraries").ToList(),
+                TreeKind.Library => Children(s_Node, "Symbols").ToList(),
+                _ => [],
+            };
+            var s_ChildKind = p_Kind == TreeKind.Module ? TreeKind.Library : TreeKind.Symbol;
+            var s_Module = p_Kind == TreeKind.Module ? s_Node : p_Module;
+            var s_Library = p_Kind == TreeKind.Library ? s_Node : p_Library;
+
+            var s_ChildRows = new List<TreeRow>();
+            var s_IsMatch = p_Filter is null || Matches(s_Node, p_Filter);
+            if (s_IsMatch && m_Expanded.Contains(s_Node))
+                AddTreeRows(s_ChildRows, s_Children, s_ChildKind, p_Depth + 1, s_Module, s_Library, null);
+            else if (!s_IsMatch)
+                AddTreeRows(s_ChildRows, s_Children, s_ChildKind, p_Depth + 1, s_Module, s_Library, p_Filter);
+
+            if (!s_IsMatch && s_ChildRows.Count == 0)
+                continue;
+
+            p_Rows.Add(new TreeRow(s_Node, p_Kind, p_Depth, s_Children.Count, s_ChildRows.Count > 0, p_Module, p_Library));
+            p_Rows.AddRange(s_ChildRows);
+        }
+    }
+
+    private static bool Matches(JsonObject p_Object, string p_Filter) =>
+        GetText(p_Object, "Name").Contains(p_Filter, StringComparison.OrdinalIgnoreCase) ||
+        GetText(p_Object, "FileName").Contains(p_Filter, StringComparison.OrdinalIgnoreCase) ||
+        GetText(p_Object, "EncodedId").Contains(p_Filter, StringComparison.Ordinal);
+
+    private void SelectModule(JsonObject p_Module)
+    {
+        m_Module = p_Module;
+        var s_Libraries = Children(p_Module, "Libraries").Take(2).ToList();
+        m_Library = s_Libraries.Count == 1 ? s_Libraries[0] : null;
+        m_Selected = p_Module;
+        m_SymbolFilter = "";
+    }
+
+    private void SelectLibrary(JsonObject p_Library)
+    {
+        m_Library = p_Library;
+        m_Selected = p_Library;
+        m_SymbolFilter = "";
+    }
+
+    /// <summary>
+    /// Selects the module, library and symbol a change was made in
+    /// </summary>
+    private void Reveal(Change p_Change)
+    {
+        if (!ChangeTracker.IsAttached(p_Change.Anchor, m_Session!.Root))
+            return;
+
+        JsonObject? s_Module = null, s_Library = null, s_Symbol = null;
+        for (var s_Node = p_Change.Anchor; s_Node?.Parent is not null; s_Node = s_Node.Parent)
+        {
+            if (s_Node is not JsonObject s_Object || s_Node.Parent is not JsonArray s_Array)
+                continue;
+
+            if (s_Array == m_Session.Root)
+                s_Module = s_Object;
+            else if (s_Array.GetPropertyName() == "Libraries")
+                s_Library = s_Object;
+            else if (s_Array.GetPropertyName() == "Symbols")
+                s_Symbol = s_Object;
+        }
+
+        if (s_Module is null)
+            return;
+
+        m_Module = s_Module;
+        m_Library = s_Library;
+        m_Selected = s_Symbol ?? s_Library ?? s_Module;
+        m_SymbolFilter = "";
+        ExpandToSelection();
+    }
+
+    private void AddModule()
+    {
+        var s_Name = m_NewModuleName.Trim();
+        var s_DefaultVersion = m_Session!.Root.FirstOrDefault() is JsonObject s_First ? GetText(s_First, "MaxVersion") : "";
+
+        var s_Module = Schemas.Module.CreateNew(s_DefaultVersion is { Length: > 0 } ? s_DefaultVersion : Schemas.c_DefaultVersion);
+        s_Module["Name"] = s_Name;
+        s_Module["FileName"] = s_Name;
+        m_Session.Changes.AddItem(m_Session.Root, s_Module);
+
+        m_NewModuleName = "";
+        SelectModule(s_Module);
+        ExpandToSelection();
+    }
+
+    private void AddLibrary()
+    {
+        var s_Library = Schemas.Library.CreateNew(GetText(m_Module!, "MaxVersion") is { Length: > 0 } s_Version ? s_Version : Schemas.c_DefaultVersion);
+        s_Library["Name"] = m_NewLibraryName.Trim();
+        m_Session!.Changes.AddItem(EnsureArray(m_Module!, "Libraries"), s_Library);
+
+        m_NewLibraryName = "";
+        SelectLibrary(s_Library);
+        ExpandToSelection();
+    }
+
+    private void AddSymbol()
+    {
+        var s_Name = m_NewSymbolName.Trim();
+        var s_Symbol = Schemas.Symbols[m_NewSymbolType].CreateNew(GetText(m_Library!, "SemVer") is { Length: > 0 } s_Version ? s_Version : Schemas.c_DefaultVersion);
+        s_Symbol["Name"] = s_Name;
+        s_Symbol["EncodedId"] = Nid.Encode(s_Name);
+        m_Session!.Changes.AddItem(EnsureArray(m_Library!, "Symbols"), s_Symbol);
+
+        m_NewSymbolName = "";
+        m_SymbolFilter = "";
+        m_Selected = s_Symbol;
+        ExpandToSelection();
+    }
+
+    private JsonArray EnsureArray(JsonObject p_Object, string p_Property)
+    {
+        if (p_Object[p_Property] is not JsonArray)
+            m_Session!.Changes.SetField(p_Object, p_Property, new JsonArray());
+        return (JsonArray)p_Object[p_Property]!;
+    }
+
+    private void DeleteSelected()
+    {
+        if (m_Selected?.Parent is JsonArray s_Array)
+            m_Session!.Changes.RemoveItem(s_Array, m_Selected);
+    }
+
+    private async Task RevertAllAsync()
+    {
+        if (await JS.InvokeAsync<bool>("confirm", $"Revert all {m_Session!.Changes.Changes.Count} change(s)?"))
+            m_Session.Changes.RevertAll();
+    }
+
+    private async Task SubmitPullRequestAsync()
+    {
+        m_PullRequestError = null;
+        if (string.IsNullOrWhiteSpace(m_PullRequestTitle) || string.IsNullOrWhiteSpace(m_PullRequestFirmware))
+        {
+            m_PullRequestError = "A title and firmware are required.";
+            return;
+        }
+
+        m_Submitting = true;
+        var s_Progress = new Progress<string>(s_Step =>
+        {
+            m_Progress = s_Step;
+            InvokeAsync(StateHasChanged);
+        });
+
+        try
+        {
+            var s_Request = new PullRequestRequest(m_PullRequestTitle.Trim(), m_PullRequestFirmware.Trim(), m_PullRequestDescription.Trim(), BuildPullRequestBody());
+            m_Session!.PullRequestUrl = await GitHub.CreatePullRequestAsync(m_Token!, m_Session.BaseCommitSha, m_Session.Serialize(), s_Request, s_Progress);
+            m_ShowPullRequest = false;
+            m_PullRequestTitle = m_PullRequestDescription = "";
+        }
+        catch (Exception s_Exception) when (s_Exception is GitHubException or HttpRequestException or TaskCanceledException)
+        {
+            m_PullRequestError = s_Exception.Message;
+        }
+        finally
+        {
+            m_Submitting = false;
+            m_Progress = null;
+        }
+    }
+
+    private string BuildPullRequestBody()
+    {
+        // GitHub caps pull request bodies at 65536 characters
+        const int c_MaxLength = 60000;
+
+        var s_Changes = m_Session!.Changes.Changes;
+        var s_Body = new StringBuilder();
+        s_Body.AppendLine($"**Firmware:** {m_PullRequestFirmware.Trim()}").AppendLine();
+        if (!string.IsNullOrWhiteSpace(m_PullRequestDescription))
+            s_Body.AppendLine(m_PullRequestDescription.Trim()).AppendLine();
+
+        s_Body.AppendLine($"<details><summary>{s_Changes.Count} change(s) to <code>{GitHub.Repository.Path}</code></summary>").AppendLine();
+        for (var i = 0; i < s_Changes.Count; i++)
+        {
+            if (s_Body.Length > c_MaxLength)
+            {
+                s_Body.AppendLine($"- …and {s_Changes.Count - i} more");
+                break;
+            }
+
+            s_Body.AppendLine($"- `{Code(s_Changes[i].Location)}` `{Code(s_Changes[i].Summary)}`");
+        }
+
+        s_Body.AppendLine().AppendLine("</details>").AppendLine().AppendLine("_Opened with stubtool.web_");
+        return s_Body.ToString();
+
+        static string Code(string p_Text) => p_Text.Replace('`', '\'').ReplaceLineEndings(" ");
+    }
+}

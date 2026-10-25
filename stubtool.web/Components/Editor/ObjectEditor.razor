@@ -1,0 +1,220 @@
+@using System.Globalization
+@using System.Text.Json.Nodes
+@using stubtool.web.Editing
+
+@* Edits one json object according to its schema, recursing into inline lists *@
+<div class="object-editor">
+    @foreach (var s_Field in Schema.Fields)
+    {
+        var s_Id = $"{m_Id}-{s_Field.Name}";
+        var s_Change = ChangeFor(s_Field);
+        var s_Error = m_Errors.GetValueOrDefault(s_Field.Name);
+
+        switch (s_Field.Kind)
+        {
+            case FieldKind.Hidden:
+            case FieldKind.Children:
+                break;
+
+            case FieldKind.List:
+                var s_ItemSchema = s_Field.Item!();
+                var s_Items = Target[s_Field.Name] is JsonArray s_Array ? s_Array.OfType<JsonObject>().ToList() : [];
+                <fieldset class="list-field">
+                    <legend>
+                        @s_Field.Name <span class="badge text-bg-secondary">@s_Items.Count</span>
+                        <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => AddItem(s_Field)">Add @s_ItemSchema.Name.ToLowerInvariant()</button>
+                    </legend>
+                    @for (var i = 0; i < s_Items.Count; i++)
+                    {
+                        var s_Item = s_Items[i];
+                        <div class="list-item" @key="s_Item">
+                            <div class="list-item-header">
+                                <span>@s_ItemSchema.Name @i</span>
+                                <button type="button" class="btn btn-sm btn-link text-danger p-0" @onclick="() => RemoveItem(s_Field, s_Item)">Remove</button>
+                            </div>
+                            <ObjectEditor Target="s_Item" Schema="s_ItemSchema" Tracker="Tracker" />
+                        </div>
+                    }
+                </fieldset>
+                break;
+
+            default:
+                <div class="field-row @(s_Change is not null ? "modified" : "")">
+                    <label for="@s_Id" title="@(s_Change is not null ? $"Was: {s_Change.Summary}" : null)">@s_Field.Name</label>
+                    <div class="field-input">
+                        @switch (s_Field.Kind)
+                        {
+                            case FieldKind.ReadOnly when s_Field.Options.Count > 0:
+                            case FieldKind.Enum:
+                                @* Enums are only ever picked from stubtool's named values, read-only ones (SymbolType) are shown but locked *@
+                                var s_Selected = EnumValue(s_Field);
+                                <select id="@s_Id" class="form-select form-select-sm @(s_Error is not null ? "is-invalid" : "")" value="@s_Selected"
+                                        disabled="@(s_Field.Kind == FieldKind.ReadOnly)" title="@(s_Field.Kind == FieldKind.ReadOnly ? "Set by the symbol kind" : null)"
+                                        @onchange="e => SetEnum(s_Field, e.Value as string)">
+                                    @foreach (var s_Option in s_Field.Options)
+                                    {
+                                        <option value="@s_Option.Value">@s_Option</option>
+                                    }
+                                    @if (s_Field.Options.All(o => o.Value != s_Selected))
+                                    {
+                                        @* Keeps an out-of-range value from the file visible, it can't be picked again once changed *@
+                                        <option value="@s_Selected" disabled>Unknown (@s_Selected)</option>
+                                    }
+                                </select>
+                                break;
+
+                            case FieldKind.ReadOnly:
+                                <input id="@s_Id" class="form-control form-control-sm" readonly value="@Display(s_Field)" />
+                                break;
+
+                            case FieldKind.MultilineText:
+                                <textarea id="@s_Id" class="form-control form-control-sm" rows="2" value="@Display(s_Field)"
+                                          @onchange="e => SetText(s_Field, e.Value as string)"></textarea>
+                                break;
+
+                            case FieldKind.Bool:
+                                <input id="@s_Id" type="checkbox" class="form-check-input" checked="@(Target[s_Field.Name] is JsonValue s_Bool && s_Bool.TryGetValue<bool>(out var s_Checked) && s_Checked)"
+                                       @onchange="e => Set(s_Field, JsonValue.Create(e.Value is true))" />
+                                break;
+
+                            case FieldKind.EncodedId:
+                                var s_NameNid = Nid.Encode(Display(Schema.Fields.First(f => f.Name == "Name")));
+                                <div class="input-group input-group-sm">
+                                    <input id="@s_Id" class="form-control" value="@Display(s_Field)" @onchange="e => SetText(s_Field, e.Value as string)" />
+                                    <button type="button" class="btn btn-outline-secondary" title="Set to the NID of Name" @onclick="() => Set(s_Field, JsonValue.Create(s_NameNid))">From name</button>
+                                </div>
+                                @if (s_NameNid == Display(s_Field))
+                                {
+                                    <div class="form-text text-success">Matches Name</div>
+                                }
+                                else
+                                {
+                                    <div class="form-text">Name hashes to <code>@s_NameNid</code></div>
+                                }
+                                break;
+
+                            default:
+                                <input id="@s_Id" class="form-control form-control-sm @(s_Error is not null ? "is-invalid" : "")" value="@Display(s_Field)"
+                                       @onchange="e => SetText(s_Field, e.Value as string)" />
+                                break;
+                        }
+                        @if (s_Error is not null)
+                        {
+                            <div class="invalid-feedback d-block">@s_Error</div>
+                        }
+                    </div>
+                </div>
+                break;
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public JsonObject Target { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public ObjectSchema Schema { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public ChangeTracker Tracker { get; set; } = default!;
+
+    private readonly string m_Id = $"f{Guid.NewGuid():N}";
+    private readonly Dictionary<string, string> m_Errors = [];
+
+    private FieldChange? ChangeFor(FieldSchema p_Field) =>
+        Tracker.Changes.OfType<FieldChange>().FirstOrDefault(c => c.Target == Target && c.Property == p_Field.Name);
+
+    /// <summary>
+    /// The field's value as text, falling back to the schema default for properties the file leaves out
+    /// </summary>
+    private string Display(FieldSchema p_Field)
+    {
+        var s_Node = Target.TryGetPropertyValue(p_Field.Name, out var s_Value) ? s_Value : p_Field.Default("");
+        return s_Node switch
+        {
+            null => "",
+            JsonValue s_JsonValue when s_JsonValue.TryGetValue<string>(out var s_Text) => s_Text,
+            _ => s_Node.ToJsonString(),
+        };
+    }
+
+    /// <summary>
+    /// The stored enum number, or the first option for properties the file leaves out
+    /// </summary>
+    private int EnumValue(FieldSchema p_Field) =>
+        Target[p_Field.Name] is JsonValue s_Value && s_Value.TryGetValue<int>(out var s_Number) ? s_Number : p_Field.Options[0].Value;
+
+    /// <summary>
+    /// Only accepts stubtool's named values. The dropdown can't offer anything else, but the value comes from the
+    /// browser so it is checked again here.
+    /// </summary>
+    private void SetEnum(FieldSchema p_Field, string? p_Value)
+    {
+        m_Errors.Remove(p_Field.Name);
+
+        if (p_Field.Kind != FieldKind.Enum)
+            return;
+
+        if (!int.TryParse(p_Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var s_Value) || p_Field.Options.All(o => o.Value != s_Value))
+        {
+            m_Errors[p_Field.Name] = "Pick one of the listed values.";
+            return;
+        }
+
+        Set(p_Field, JsonValue.Create(s_Value));
+    }
+
+    private void SetText(FieldSchema p_Field, string? p_Text)
+    {
+        var s_Text = p_Text ?? "";
+        m_Errors.Remove(p_Field.Name);
+
+        switch (p_Field.Kind)
+        {
+            case FieldKind.Integer:
+                if (int.TryParse(s_Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var s_Integer))
+                    Set(p_Field, JsonValue.Create(s_Integer));
+                else
+                    m_Errors[p_Field.Name] = "Must be a whole number.";
+                break;
+
+            case FieldKind.UnsignedInteger:
+                var s_Parsed = s_Text.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                    ? ulong.TryParse(s_Text[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var s_Unsigned)
+                    : ulong.TryParse(s_Text, NumberStyles.None, CultureInfo.InvariantCulture, out s_Unsigned);
+                if (s_Parsed)
+                    Set(p_Field, JsonValue.Create(s_Unsigned));
+                else
+                    m_Errors[p_Field.Name] = "Must be a positive number (decimal, or hex starting with 0x).";
+                break;
+
+            case FieldKind.Version:
+                if (Schemas.IsValidVersion(s_Text.Trim()))
+                    Set(p_Field, JsonValue.Create(s_Text.Trim()));
+                else
+                    m_Errors[p_Field.Name] = "Must be a version like 4.55.0.";
+                break;
+
+            default:
+                Set(p_Field, JsonValue.Create(s_Text));
+                break;
+        }
+    }
+
+    private void Set(FieldSchema p_Field, JsonNode? p_Value) => Tracker.SetField(Target, p_Field.Name, p_Value);
+
+    private void AddItem(FieldSchema p_Field)
+    {
+        if (Target[p_Field.Name] is not JsonArray)
+            Tracker.SetField(Target, p_Field.Name, new JsonArray());
+
+        Tracker.AddItem((JsonArray)Target[p_Field.Name]!, p_Field.Item!().CreateNew());
+    }
+
+    private void RemoveItem(FieldSchema p_Field, JsonObject p_Item)
+    {
+        if (Target[p_Field.Name] is JsonArray s_Array)
+            Tracker.RemoveItem(s_Array, p_Item);
+    }
+}
