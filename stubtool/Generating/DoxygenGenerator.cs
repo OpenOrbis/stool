@@ -72,12 +72,13 @@ namespace stubtool.Generating
 
         private void GenSharedObjectModule(SharedObjectModule p_Module)
         {
+            var s_TypesFileName = string.Empty;
             // If we have any definitions, then we will create a new _types header file for the rest to reference
-            if (p_Module.Definitions.Any())
+            if (p_Module.Definitions.Count != 0)
             {
                 // Get the types path
                 var s_TypesFilePath = GetHeaderPath(p_Module.Name).Replace(".h", "_types.h");
-                var s_TypesFileName = Path.GetFileNameWithoutExtension(s_TypesFilePath);
+                s_TypesFileName = Path.GetFileNameWithoutExtension(s_TypesFilePath);
                 var s_HeaderGuard = Path.GetFileNameWithoutExtension(s_TypesFilePath).ToUpper() + "_H";
                 
                 // Create a new writer
@@ -130,11 +131,11 @@ namespace stubtool.Generating
                 if (!l_Library.Exported)
                     continue;
                 
-                GenSharedObjectLibrary(l_Library);
+                GenSharedObjectLibrary(l_Library, s_TypesFileName);
             }
         }
         
-        private void GenSharedObjectLibrary(SharedObjectLibrary p_Library)
+        private void GenSharedObjectLibrary(SharedObjectLibrary p_Library, string p_TypesFileName = "")
         {
             var s_FilePath = GetHeaderPath(p_Library.Name);
             var s_HeaderGuard = Path.GetFileNameWithoutExtension(s_FilePath)?.ToUpper() + "_H";
@@ -174,6 +175,10 @@ namespace stubtool.Generating
                 s_Writer.WriteLine("#ifdef __cplusplus");
                 s_Writer.WriteLine("extern \"C\" {");
                 s_Writer.WriteLine("#endif /* __cplusplus */");
+                
+                // Write the types include if needed
+                if (!string.IsNullOrWhiteSpace(p_TypesFileName))
+                    s_Writer.WriteLine($"#include \"{p_TypesFileName}.h\"");
 
                 // Write all symbols
                 WriteSymbols(s_Writer, p_Library.Symbols);
