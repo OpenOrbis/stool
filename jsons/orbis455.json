@@ -3,7 +3,7 @@
     "Name": "libc",
     "FileName": "libc",
     "MinVersion": "4.55.0",
-    "MaxVersion": "4.55.0",
+    "MaxVersion": "133374.55.0",
     "Libraries": [
       {
         "Name": "libc",
@@ -33274,6 +33274,33 @@
             "MaxVer": "4.55.0"
           }
         ]
+      }
+    ],
+    "Definitions": [
+      {
+        "Name": "MyStruct",
+        "Description": "MyTest Struct",
+        "ValueType": "struct",
+        "DefinitionType": 0,
+        "EmitTypedef": true,
+        "Children": [
+          {
+            "Name": "FuckYou",
+            "Description": "Naw b fuck off",
+            "ValueType": "uint32_t",
+            "DefinitionType": 0,
+            "EmitTypedef": false,
+            "Children": []
+          }
+        ]
+      },
+      {
+        "Name": "my_struct",
+        "Description": "declared",
+        "ValueType": "MyStruct",
+        "DefinitionType": 0,
+        "EmitTypedef": false,
+        "Children": []
       }
     ]
   },
