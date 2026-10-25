@@ -27,7 +27,12 @@ namespace stubtool.Stubs
         /// <summary>
         /// The number of libraries (so/a) that are in this module (sprx)
         /// </summary>
-        public List<SharedObjectLibrary> Libraries { get; set; } = new List<SharedObjectLibrary>();
+        public List<SharedObjectLibrary> Libraries { get; set; } = [];
+        
+        /// <summary>
+        /// Additional definitions (optional)
+        /// </summary>
+        public List<SharedObjectDefinition> Definitions { get; set; } = [];
         
         // Default module version
         static SemanticVersion c_DefaultModuleVersion = SemanticVersion.Parse("1.00");
