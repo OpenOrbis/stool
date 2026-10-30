@@ -129455,9 +129455,35 @@
         "Symbols": [
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFiber*",
+                "Name": "Fiber",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "addrContext",
+                "Description": ""
+              },
+              {
+                "ValueType": "sizeContext",
+                "Name": "uint64_t",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "argOnRunTo",
+                "Description": ""
+              },
+              {
+                "ValueType": "void**",
+                "Name": "argOnReturn",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "avfGJ94g36Q",
