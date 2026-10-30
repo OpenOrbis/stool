@@ -124896,7 +124896,7 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Id": 0,
@@ -124910,7 +124910,7 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "bool",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Id": 0,
