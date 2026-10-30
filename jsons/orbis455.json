@@ -129519,9 +129519,35 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFiber*",
+                "Name": "fiber",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "addrContext",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "sizeContext",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "argOnRunTo",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t*",
+                "Name": "argOnRun",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "ZqhZFuzKT6U",
@@ -129533,7 +129559,7 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
             "Arguments": [
               {
@@ -129608,7 +129634,7 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
             "Arguments": [
               {
@@ -129663,9 +129689,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFiber*",
+                "Name": "fiber",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "JeNX5F-NzQU",
@@ -129722,9 +129754,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "OrbisFiberOptParam*",
+                "Name": "opt_param",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "asjUJJ\u002Baa8s",
