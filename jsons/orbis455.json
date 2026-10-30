@@ -28837,9 +28837,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "double",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "double",
+                "Name": "x",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "VfsML\u002Bn9cDM",
@@ -28851,9 +28857,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "float",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "float",
+                "Name": "x",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "MFe91s8apQk",
@@ -28865,9 +28877,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "long double",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "long double",
+                "Name": "x",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "77qd0ksTwdI",
@@ -28879,9 +28897,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "double",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "double",
+                "Name": "x",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Y5DhuDKGlnQ",
