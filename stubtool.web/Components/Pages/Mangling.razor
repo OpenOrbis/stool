@@ -1,0 +1,222 @@
+@page "/tools/mangling"
+@rendermode InteractiveServer
+@using stubtool.web.Editing
+@using stubtool.web.Mangling
+@inject IJSRuntime JS
+
+<PageTitle>C++ mangling - stubtool.web</PageTitle>
+
+<h1>C++ name mangling</h1>
+<p class="text-muted">
+    Demangle and mangle C++ symbol names for GCC/Clang/PS4 (Itanium ABI) and MSVC. The NID column is the PS4 NID of the
+    mangled name, as used for <code>EncodedId</code>.
+</p>
+
+<section class="tool-section">
+    <h2>Demangle</h2>
+    <textarea class="form-control font-monospace" rows="4" placeholder="One mangled name per line, ex: _ZN3sce4Json5Value11referObjectEv or ?Write@LocalFile@@QEAAHPEAX@Z"
+              @bind="m_DemangleInput" @bind:event="oninput"></textarea>
+
+    @if (DemangleResults is { Count: > 0 } s_Results)
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle result-table">
+                <thead>
+                    <tr><th>Mangled</th><th>Scheme</th><th>Demangled</th><th>NID</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var s_Result in s_Results)
+                    {
+                        <tr>
+                            <td><code>@s_Result.Mangled</code></td>
+                            <td class="text-nowrap">@s_Result.Scheme</td>
+                            <td>
+                                @if (s_Result.Error is not null)
+                                {
+                                    <span class="text-danger">@s_Result.Error</span>
+                                }
+                                else
+                                {
+                                    <code class="text-body">@s_Result.Demangled</code>
+                                    <button type="button" class="btn btn-sm btn-link p-0 ms-1" title="Copy" @onclick="() => CopyAsync(s_Result.Demangled)">Copy</button>
+                                }
+                            </td>
+                            <td><code>@Nid.Encode(s_Result.Mangled)</code></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="tool-section">
+    <h2>Mangle</h2>
+    <input class="form-control font-monospace" placeholder="int32_t sce::Foo::Bar(const char* name, std::vector<int>& values) const"
+           @bind="m_Declaration" @bind:event="oninput" />
+
+    <div class="mangle-options">
+        <label>
+            ABI
+            <select class="form-select form-select-sm" @bind="m_Abi">
+                <option value="@Abi.Itanium">Itanium: GCC, Clang, PS4</option>
+                <option value="@Abi.Msvc64">MSVC x64</option>
+                <option value="@Abi.Msvc32">MSVC x86</option>
+            </select>
+        </label>
+        @if (m_Abi != Abi.Itanium)
+        {
+            <label>
+                Declared as
+                <select class="form-select form-select-sm" @bind="m_Kind">
+                    <option value="@MsvcFunctionKind.Auto">From the declaration</option>
+                    <option value="@MsvcFunctionKind.FreeFunction">Free function / namespace member</option>
+                    <option value="@MsvcFunctionKind.PublicMember">Public class member</option>
+                    <option value="@MsvcFunctionKind.ProtectedMember">Protected class member</option>
+                    <option value="@MsvcFunctionKind.PrivateMember">Private class member</option>
+                </select>
+            </label>
+            <div class="form-check form-check-inline">
+                <input id="mangle-static" type="checkbox" class="form-check-input" @bind="m_Static" />
+                <label for="mangle-static" class="form-check-label">static</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input id="mangle-virtual" type="checkbox" class="form-check-input" @bind="m_Virtual" />
+                <label for="mangle-virtual" class="form-check-label">virtual</label>
+            </div>
+        }
+    </div>
+
+    @if (MangleResult is { } s_Mangled)
+    {
+        @if (s_Mangled.Error is not null)
+        {
+            <div class="text-danger small">@s_Mangled.Error</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle result-table">
+                    <thead>
+                        <tr><th>Symbol</th><th>Kind</th><th>NID</th><th>Demangles to</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s_Symbol in s_Mangled.Result!.Symbols)
+                        {
+                            <tr>
+                                <td class="text-nowrap">
+                                    <code>@s_Symbol.Symbol</code>
+                                    <button type="button" class="btn btn-sm btn-link p-0 ms-1" title="Copy" @onclick="() => CopyAsync(s_Symbol.Symbol)">Copy</button>
+                                </td>
+                                <td class="text-nowrap">@s_Symbol.Description</td>
+                                <td><code>@Nid.Encode(s_Symbol.Symbol)</code></td>
+                                <td><code class="text-body">@DemangleQuietly(s_Symbol.Symbol)</code></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @foreach (var s_Note in s_Mangled.Result.Notes)
+            {
+                <div class="form-text text-warning-emphasis">@s_Note</div>
+            }
+        }
+    }
+
+    <details class="mt-2 small text-muted">
+        <summary>Tips</summary>
+        <ul class="mb-0">
+            <li>Paste a declaration as written in a header, or c++filt/undname output. Parameter names and default values are ignored.</li>
+            <li>Typedefs mangle as their underlying type. <code>intN_t</code>, <code>size_t</code> and friends are replaced
+                automatically (<code>int64_t</code> is <code>long</code> for Itanium, <code>long long</code> for MSVC); anything
+                else unknown is mangled as a class, and listed under the result.</li>
+            <li><code>std::string</code>, <code>std::vector&lt;T&gt;</code>, <code>std::map&lt;K, V&gt;</code> and other common
+                std types get their default template arguments filled in. Itanium uses the classic <code>std::string</code>
+                (<code>Ss</code>) as on the PS4, not GCC's <code>std::__cxx11</code> one.</li>
+            <li>MSVC encodes more than Itanium: write <code>struct</code>, <code>union</code> or <code>enum</code> before
+                names that aren't classes, and pick whether a function is a class member, since <code>a::b()</code> could be
+                either.</li>
+            <li>Itanium function templates (<code>foo&lt;int&gt;(int)</code>) can't be mangled from a declaration, their mangling
+                refers to the template's own parameters.</li>
+        </ul>
+    </details>
+</section>
+
+@code {
+    private enum Abi { Itanium, Msvc64, Msvc32 }
+
+    private sealed record DemangleRow(string Mangled, string Scheme, string Demangled, string? Error);
+
+    private sealed record MangleOutput(ManglingResult? Result, string? Error);
+
+    private string m_DemangleInput = "";
+    private string m_Declaration = "";
+    private Abi m_Abi = Abi.Itanium;
+    private MsvcFunctionKind m_Kind = MsvcFunctionKind.Auto;
+    private bool m_Static;
+    private bool m_Virtual;
+
+    private List<DemangleRow> DemangleResults => m_DemangleInput
+        .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Select(Demangle)
+        .ToList();
+
+    private static DemangleRow Demangle(string p_Name)
+    {
+        try
+        {
+            return DemangleUnchecked(p_Name);
+        }
+        catch (Exception s_Exception)
+        {
+            // An unexpected error here would end the user's connection, so it's shown like any other failure
+            return new DemangleRow(p_Name, "", "", s_Exception.Message);
+        }
+    }
+
+    private static DemangleRow DemangleUnchecked(string p_Name)
+    {
+        if (ItaniumDemangler.IsMangled(p_Name))
+        {
+            return ItaniumDemangler.TryDemangle(p_Name, out var s_Result, out var s_Error)
+                ? new DemangleRow(p_Name, "Itanium", s_Result, null)
+                : new DemangleRow(p_Name, "Itanium", "", s_Error);
+        }
+
+        if (MsvcDemangler.IsMangled(p_Name))
+        {
+            return MsvcDemangler.TryDemangle(p_Name, out var s_Result, out var s_Error)
+                ? new DemangleRow(p_Name, "MSVC", s_Result, null)
+                : new DemangleRow(p_Name, "MSVC", "", s_Error);
+        }
+
+        return new DemangleRow(p_Name, "", "", "Not a mangled name: Itanium names start with _Z, MSVC ones with ?. C functions aren't mangled.");
+    }
+
+    private static string DemangleQuietly(string p_Symbol) =>
+        p_Symbol.StartsWith("_Z") || p_Symbol.StartsWith('?') ? Demangle(p_Symbol) is { Error: null } s_Row ? s_Row.Demangled : "" : p_Symbol;
+
+    private MangleOutput? MangleResult
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(m_Declaration))
+                return null;
+
+            try
+            {
+                var s_Declaration = CppDeclarationParser.Parse(m_Declaration);
+                var s_Result = m_Abi == Abi.Itanium
+                    ? ItaniumMangler.Mangle(s_Declaration)
+                    : MsvcMangler.Mangle(s_Declaration, m_Abi == Abi.Msvc64, m_Kind, m_Static, m_Virtual);
+                return new MangleOutput(s_Result, null);
+            }
+            catch (Exception s_Exception)
+            {
+                return new MangleOutput(null, s_Exception.Message);
+            }
+        }
+    }
+
+    private async Task CopyAsync(string p_Text) => await JS.InvokeVoidAsync("navigator.clipboard.writeText", p_Text);
+}
