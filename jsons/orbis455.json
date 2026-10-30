@@ -27174,9 +27174,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "FILE*",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "const char*",
+                "Name": "path",
+                "Description": ""
+              },
+              {
+                "ValueType": "const char*",
+                "Name": "mode",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "xeYO4u7uyJ0",
