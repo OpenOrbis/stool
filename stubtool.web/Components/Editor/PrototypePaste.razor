@@ -1,0 +1,161 @@
+@using System.Text.Json.Nodes
+@using stubtool.web.Editing
+
+@* Fills a function symbol from a pasted C/C++ prototype, or adds/fills a library's functions from a pasted header *@
+@* A function's fill box starts open, the header import is bigger and used less often so it starts collapsed *@
+<details class="prototype-paste" open="@(!IsLibrary)">
+    <summary>@(IsLibrary ? "Import functions from a header" : "Fill from a C/C++ prototype")</summary>
+    <div class="prototype-body">
+        <textarea class="form-control form-control-sm font-monospace" rows="@(IsLibrary ? 8 : 3)" @bind="m_Text" @bind:event="oninput"
+                  placeholder="@(IsLibrary ? "Paste prototypes or a whole header, doxygen comments included" : "/** Opens a file. @param path File to open */\nint32_t sceKernelOpen(const char* path, int32_t flags, uint16_t mode);")"></textarea>
+        <div class="form-text">
+            @if (IsLibrary)
+            {
+                <text>Functions already in this library are filled in by name, the rest are added. Descriptions come from doxygen comments.</text>
+            }
+            else
+            {
+                <text>Sets the return type and arguments, and the descriptions when the prototype has a doxygen comment. The name and NID aren't changed.</text>
+            }
+        </div>
+        <div>
+            <button type="button" class="btn btn-sm btn-primary" disabled="@string.IsNullOrWhiteSpace(m_Text)" @onclick="Apply">
+                @(IsLibrary ? "Import" : "Fill")
+            </button>
+        </div>
+        @if (m_Result is not null)
+        {
+            <div class="small text-success">@m_Result</div>
+        }
+        @if (m_Warnings.Count > 0)
+        {
+            <ul class="small text-warning-emphasis mb-0">
+                @foreach (var s_Warning in m_Warnings)
+                {
+                    <li>@s_Warning</li>
+                }
+            </ul>
+        }
+    </div>
+</details>
+
+@code {
+    /// <summary>A function symbol to fill, or a library to import into</summary>
+    [Parameter, EditorRequired]
+    public JsonObject Target { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public ChangeTracker Tracker { get; set; } = default!;
+
+    private bool IsLibrary => Target["$type"] is null;
+
+    private string m_Text = "";
+    private string? m_Result;
+    private List<string> m_Warnings = [];
+
+    private void Apply()
+    {
+        var s_Parsed = PrototypeParser.Parse(m_Text);
+        m_Warnings = [.. s_Parsed.Warnings];
+        m_Result = null;
+
+        if (s_Parsed.Prototypes.Count == 0)
+        {
+            m_Warnings.Insert(0, "No function prototypes found.");
+            return;
+        }
+
+        if (IsLibrary)
+            Import(s_Parsed.Prototypes);
+        else
+            Fill(s_Parsed.Prototypes);
+    }
+
+    private void Fill(IReadOnlyList<ParsedPrototype> p_Prototypes)
+    {
+        var s_Name = Target["Name"]?.GetValue<string>() ?? "";
+
+        // A pasted header may hold several, prefer the one named after this symbol
+        var s_Prototype = p_Prototypes.FirstOrDefault(p => p.Name == s_Name) ?? p_Prototypes[0];
+        if (p_Prototypes.Count > 1)
+            m_Warnings.Add($"Found {p_Prototypes.Count} prototypes, used {s_Prototype.Name}.");
+        if (s_Prototype.Name != s_Name)
+            m_Warnings.Add($"The prototype is named {s_Prototype.Name}, the symbol's name ({s_Name}) and NID were kept.");
+
+        SetFunction(Target, s_Prototype);
+        m_Result = $"Filled from {s_Prototype.Name}.";
+        m_Text = "";
+    }
+
+    private void Import(IReadOnlyList<ParsedPrototype> p_Prototypes)
+    {
+        if (Target["Symbols"] is not JsonArray)
+            Tracker.SetField(Target, "Symbols", new JsonArray());
+        var s_Symbols = (JsonArray)Target["Symbols"]!;
+
+        var s_Version = Target["SemVer"]?.GetValue<string>() is { Length: > 0 } s_SemVer ? s_SemVer : Schemas.c_DefaultVersion;
+        int s_Added = 0, s_Updated = 0;
+
+        foreach (var s_Prototype in p_Prototypes)
+        {
+            var s_Existing = s_Symbols.OfType<JsonObject>().FirstOrDefault(s => s["Name"]?.GetValue<string>() == s_Prototype.Name);
+            if (s_Existing is null)
+            {
+                var s_Symbol = Schemas.Symbols["symbol_function"].CreateNew(s_Version);
+                s_Symbol["Name"] = s_Prototype.Name;
+                s_Symbol["EncodedId"] = Nid.Encode(s_Prototype.Name);
+                ApplyTo(s_Symbol, s_Prototype);
+                Tracker.AddItem(s_Symbols, s_Symbol);
+                s_Added++;
+            }
+            else if (s_Existing["$type"]?.GetValue<string>() == "symbol_function")
+            {
+                SetFunction(s_Existing, s_Prototype);
+                s_Updated++;
+            }
+            else
+            {
+                m_Warnings.Add($"{s_Prototype.Name} is already in this library as a {Schemas.ForSymbol(s_Existing).Name.ToLowerInvariant()} symbol, it was skipped.");
+            }
+        }
+
+        m_Result = $"Added {s_Added} and filled in {s_Updated} function(s).";
+        m_Text = "";
+    }
+
+    /// <summary>
+    /// Sets an existing function's fields through the tracker, so each shows as a change that can be reverted.
+    /// Descriptions are only replaced when the prototype had a comment for them.
+    /// </summary>
+    private void SetFunction(JsonObject p_Function, ParsedPrototype p_Prototype)
+    {
+        var s_Updated = new JsonObject();
+        ApplyTo(s_Updated, p_Prototype);
+        foreach (var (s_Property, s_Value) in s_Updated.ToList())
+        {
+            s_Updated.Remove(s_Property);
+            Tracker.SetField(p_Function, s_Property, s_Value);
+        }
+    }
+
+    private static void ApplyTo(JsonObject p_Function, ParsedPrototype p_Prototype)
+    {
+        p_Function["ReturnValueType"] = p_Prototype.ReturnValueType;
+        if (p_Prototype.ReturnValueDescription.Length > 0)
+            p_Function["ReturnValueDescription"] = p_Prototype.ReturnValueDescription;
+        if (p_Prototype.Description.Length > 0)
+            p_Function["Description"] = p_Prototype.Description;
+
+        var s_Arguments = new JsonArray();
+        foreach (var s_Argument in p_Prototype.Arguments)
+        {
+            var s_Item = Schemas.Argument.CreateNew();
+            s_Item["ValueType"] = s_Argument.ValueType;
+            s_Item["Name"] = s_Argument.Name;
+            s_Item["Description"] = s_Argument.Description;
+            s_Arguments.Add(s_Item);
+        }
+
+        p_Function["Arguments"] = s_Arguments;
+    }
+}

@@ -168,7 +168,14 @@ else
                         </div>
                         <button class="btn btn-sm btn-outline-danger" @onclick="DeleteSelected">Delete @s_Schema.Name.ToLowerInvariant()</button>
                     </div>
-                    <ObjectEditor @key="m_Selected" Target="m_Selected" Schema="s_Schema" Tracker="m_Session.Changes" />
+                    @* Keyed together so both start fresh when another object is selected (sibling keys must be unique) *@
+                    <div @key="m_Selected">
+                        @if (s_Schema == Schemas.Library || s_Schema == Schemas.Symbols["symbol_function"])
+                        {
+                            <PrototypePaste Target="m_Selected" Tracker="m_Session.Changes" />
+                        }
+                        <ObjectEditor Target="m_Selected" Schema="s_Schema" Tracker="m_Session.Changes" />
+                    </div>
                 }
             </section>
 

@@ -36,7 +36,9 @@ COPY stubtool.web.csproj .
 RUN dotnet restore
 
 COPY . .
-RUN dotnet publish -c Release -o /app --no-restore -p:UseAppHost=false
+# Restore again now the .razor files are present: the SDK only adds the package that ships _framework/blazor.web.js
+# when it sees components, so publishing with --no-restore from the csproj-only restore leaves it out (404 on the site)
+RUN dotnet publish -c Release -o /app -p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app

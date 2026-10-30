@@ -35,6 +35,11 @@
                             <ObjectEditor Target="s_Item" Schema="s_ItemSchema" Tracker="Tracker" />
                         </div>
                     }
+                    @if (s_Items.Count > 0)
+                    {
+                        @* Second add button at the end, so long lists don't need scrolling back up to the legend *@
+                        <button type="button" class="btn btn-sm btn-outline-primary list-add-bottom" @onclick="() => AddItem(s_Field)">Add @s_ItemSchema.Name.ToLowerInvariant()</button>
+                    }
                 </fieldset>
                 break;
 
@@ -194,6 +199,12 @@
                     Set(p_Field, JsonValue.Create(s_Text.Trim()));
                 else
                     m_Errors[p_Field.Name] = "Must be a version like 4.55.0.";
+                break;
+
+            // Single line values (types, names, NIDs) never mean to keep surrounding spaces, ex: "uint64_t " is "uint64_t"
+            case FieldKind.Text:
+            case FieldKind.EncodedId:
+                Set(p_Field, JsonValue.Create(s_Text.Trim()));
                 break;
 
             default:

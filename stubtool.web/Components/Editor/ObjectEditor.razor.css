@@ -47,6 +47,10 @@
     margin-top: 0.5rem;
 }
 
+.list-add-bottom {
+    margin-top: 0.5rem;
+}
+
 .list-item-header {
     display: flex;
     justify-content: space-between;
