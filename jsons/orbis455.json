@@ -124558,7 +124558,7 @@
         "Symbols": [
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "uint32_t",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Id": 0,
@@ -124572,9 +124572,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "pBaseParam",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "afLdI6i0lQw",
@@ -124586,9 +124592,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "param_1",
+                "Description": ""
+              },
+              {
+                "ValueType": "bool*",
+                "Name": "result",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t*",
+                "Name": "new",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t*",
+                "Name": "old",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "SDpCfY9uB0g",
@@ -124600,9 +124627,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "this",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "I\u002BtdxsCap08",
@@ -124614,9 +124647,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "this",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "v4\u002BgzuTkv6k",
@@ -124628,9 +124667,30 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "client",
+                "Description": ""
+              },
+              {
+                "ValueType": "int32_t",
+                "Name": "user_id",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "data",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "size",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "reTFEla4NQw",
@@ -124642,9 +124702,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "this",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "CwCzG0nnLg8",
@@ -124656,7 +124722,7 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Id": 0,
@@ -124670,7 +124736,7 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Id": 0,
@@ -124686,7 +124752,43 @@
             "$type": "symbol_function",
             "ReturnValueType": "void",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "pClient",
+                "Description": ""
+              },
+              {
+                "ValueType": "int16_t",
+                "Name": "param_2",
+                "Description": ""
+              },
+              {
+                "ValueType": "char*",
+                "Name": "name",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "param_4",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "len1",
+                "Description": ""
+              },
+              {
+                "ValueType": "int64_t",
+                "Name": "len2",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint32_t",
+                "Name": "AppId",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "QXFsLON5QWw",
@@ -124700,7 +124802,13 @@
             "$type": "symbol_function",
             "ReturnValueType": "void",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "this",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "Ib1SMmbr07k",
@@ -124714,7 +124822,13 @@
             "$type": "symbol_function",
             "ReturnValueType": "void",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "this",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "6TIMpGvsrC4",
@@ -124728,7 +124842,13 @@
             "$type": "symbol_function",
             "ReturnValueType": "void",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "this",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "\u002BUyKxWAnqIU",
@@ -124740,9 +124860,20 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "client",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t*",
+                "Name": "param_2",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "mVRnPerBcK0",
@@ -124754,9 +124885,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "uint32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "this",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "bUCx72-9f0g",
@@ -124768,9 +124905,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "param_1",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "yxjgDvqUbGQ",
@@ -124782,9 +124925,25 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "this",
+                "Description": ""
+              },
+              {
+                "ValueType": "void*",
+                "Name": "data",
+                "Description": ""
+              },
+              {
+                "ValueType": "uint64_t",
+                "Name": "size",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "xZtXq554Lbg",
@@ -124796,9 +124955,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "this",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "C-EZ3PkhibQ",
@@ -124810,9 +124975,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "void*",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "param_1",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "aUS4PgJye98",
@@ -124824,9 +124995,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "bool",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "this",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "70niEKUAnZ0",
@@ -124838,7 +125015,7 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "uint32_t",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Id": 0,
@@ -124852,9 +125029,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "this",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "mdJgdwoM0Mo",
@@ -124866,9 +125049,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "bool",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "this",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "87GekE1nowg",
@@ -124880,9 +125069,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "uint16_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "param_1",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "8q7icGBWIrA",
@@ -124894,9 +125089,15 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
-            "Arguments": [],
+            "Arguments": [
+              {
+                "ValueType": "void*",
+                "Name": "this",
+                "Description": ""
+              }
+            ],
             "Id": 0,
             "HexId": "0",
             "EncodedId": "6ljeTSi\u002Bfjs",
@@ -124920,7 +125121,7 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "int32_t",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Id": 0,
@@ -124934,7 +125135,7 @@
           },
           {
             "$type": "symbol_function",
-            "ReturnValueType": "void",
+            "ReturnValueType": "bool",
             "ReturnValueDescription": "",
             "Arguments": [],
             "Id": 0,
